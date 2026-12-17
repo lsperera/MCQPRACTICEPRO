@@ -1,0 +1,17 @@
+# Firebase & local secrets
+.firebase/
+firebase-debug.log
+firestore-debug.log
+*service-account*.json
+*adminsdk*.json
+
+# Backups & private student exports
+*backup*.json
+*students*.json
+*.csv
+*.pdf
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+node_modules/

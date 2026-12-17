@@ -635,19 +635,77 @@
         .sa-twocol-grid { grid-template-columns: 1fr 1.4fr; }
         .sa-twocol-grid > div { min-width: 0; }
         .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; min-width: 0; }
+        .resp-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .resp-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .resp-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        #mobile-menu-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            border: 1px solid var(--border-2);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        #sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 14, 0.72);
+            backdrop-filter: blur(3px);
+            z-index: 250;
+        }
+        #sidebar-backdrop.active { display: block; }
         @media (max-width: 900px) {
-            #sidebar { display: none; }
+            #mobile-menu-btn { display: inline-flex; }
+            #sidebar {
+                display: flex;
+                transform: translateX(-100%);
+                transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+                z-index: 300;
+                width: 260px;
+                min-width: 260px;
+            }
+            #sidebar.mobile-open {
+                transform: translateX(0);
+                box-shadow: 12px 0 40px rgba(0, 0, 0, 0.65);
+            }
             #main-area { margin-left: 0; }
-            .page-content { padding: 16px; }
+            #topbar { padding: 0 14px; }
+            .page-content { padding: 16px 14px; }
+            .page-header { flex-direction: column; align-items: stretch; gap: 12px; }
+            .resp-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .resp-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 768px) {
             #ak-grid, #mm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
             .sa-twocol-grid { grid-template-columns: 1fr !important; }
             .timer-display { font-size: 0.95rem !important; }
+            .omr-grid-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+            .omr-col { border-right: none; border-bottom: 1px dashed #ccc; padding-bottom: 8px; }
+            .omr-bubble { width: 24px; height: 24px; font-size: 9px; }
+            .omr-bubble.selected::after { width: 14px; height: 14px; }
+            .omr-a4-wrapper { padding: 6px; }
+            .omr-a4 { padding: 12px 10px 16px; border-radius: 10px; }
+            .omr-info-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            #qnav-grid { grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)) !important; }
+        }
+        @media (max-width: 640px) {
+            .resp-grid-2, .resp-grid-3, .resp-grid-4 { grid-template-columns: 1fr; }
+            .modal-backdrop { padding: 10px; align-items: flex-end; }
+            .modal-box { padding: 20px 16px; max-height: 92vh; overflow-y: auto; border-radius: 16px 16px 12px 12px; max-width: 100% !important; }
+            .btn { min-height: 38px; }
+            .nav-item { min-height: 40px; }
         }
         @media (max-width: 480px) {
             #ak-grid, #mm-grid { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
             .sa-filter-grid { grid-template-columns: 1fr !important; }
+            .omr-grid-cols { grid-template-columns: 1fr; }
+            .page-title { font-size: 19px; }
         }
 
         /* ── Dashboard Quick Access marquee ── */
@@ -895,6 +953,9 @@
             min-height: 100vh;
             flex-direction: column;
             background: var(--bg-dark);
+            background-image:
+                radial-gradient(ellipse 70% 45% at 15% 10%, rgba(99,102,241,0.09) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 85% 90%, rgba(139,92,246,0.07) 0%, transparent 55%);
         }
         #student-shell.visible {
             display: flex;
@@ -902,6 +963,7 @@
         .stu-topbar {
             background: rgba(19, 19, 31, 0.92);
             backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
@@ -915,8 +977,10 @@
             -webkit-overflow-scrolling: touch;
             padding: 10px 20px 0;
             border-bottom: 1px solid var(--border);
-            background: rgba(19, 19, 31, 0.65);
+            background: rgba(19, 19, 31, 0.75);
+            scrollbar-width: none;
         }
+        .stu-nav-bar::-webkit-scrollbar { display: none; }
         .stu-tab-btn {
             padding: 9px 14px;
             font-size: 13px;
@@ -931,21 +995,51 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            flex-shrink: 0;
         }
         .stu-tab-btn:hover { color: var(--text-primary); }
         .stu-tab-btn.active {
             color: #a5b4fc;
             border-bottom-color: var(--indigo);
         }
+        .stu-tab-icon { font-size: 15px; line-height: 1; }
         .stu-page {
             display: none;
             width: 100%;
-            max-width: 1060px;
+            max-width: 1080px;
             margin: 0 auto;
-            padding: 24px 20px 48px;
+            padding: 24px 20px 56px;
         }
         .stu-page.active {
             display: block;
+            animation: fadeUp 0.25s ease both;
+        }
+        .stu-hero-card {
+            background: linear-gradient(135deg, rgba(99,102,241,0.16) 0%, rgba(139,92,246,0.10) 100%);
+            border: 1px solid rgba(129,140,248,0.28);
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .stu-paper-card {
+            background: rgba(255,255,255,0.038);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: transform 0.15s, border-color 0.15s, background 0.15s;
+        }
+        .stu-paper-card:hover {
+            border-color: rgba(129,140,248,0.35);
+            background: rgba(255,255,255,0.055);
+            transform: translateY(-2px);
         }
         .sync-pill {
             display: inline-flex;
@@ -961,10 +1055,44 @@
         .sync-local   { background: rgba(148,163,184,0.14); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.25); }
         .sync-pending { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
         .sync-failed  { background: rgba(244,63,94,0.16); color: #fb7185; border: 1px solid rgba(244,63,94,0.3); }
-        @media (max-width: 640px) {
-            .stu-page { padding: 16px 14px 40px; }
+        @media (max-width: 768px) {
+            .stu-nav-bar {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 150;
+                padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+                border-bottom: none;
+                border-top: 1px solid var(--border-2);
+                background: rgba(13, 13, 20, 0.96);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+            }
+            .stu-nav-bar > div {
+                justify-content: space-around;
+                gap: 2px !important;
+            }
+            .stu-tab-btn {
+                flex-direction: column;
+                gap: 2px;
+                padding: 6px 8px;
+                font-size: 10px;
+                border-bottom: none;
+                border-radius: 10px;
+                flex: 1;
+                min-width: 0;
+                justify-content: center;
+            }
+            .stu-tab-btn.active {
+                background: rgba(99,102,241,0.18);
+                color: #c7d2fe;
+            }
+            .stu-tab-icon { font-size: 17px; }
+            .stu-page { padding: 16px 14px 92px; }
             .stu-topbar { padding: 10px 14px; }
-            .stu-nav-bar { padding: 8px 14px 0; }
+            #stu-papers-list { grid-template-columns: 1fr !important; }
+            .stu-hero-card { padding: 14px 16px; }
         }
 
     </style>
@@ -1005,7 +1133,8 @@
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
         <button type="button" onclick="openFirebaseSetupModal()" class="btn btn-ghost" style="font-size:11px;padding:5px 10px;color:#fde68a;border-color:rgba(245,158,11,0.35);">⚙️ Firebase Setup</button>
         <button type="button" onclick="enterLocalDemoMode('student')" class="btn btn-ghost" style="font-size:11px;padding:5px 10px;color:#a5b4fc;">🎓 Preview Student</button>
-        <button type="button" onclick="enterLocalDemoMode('admin')" class="btn btn-ghost" style="font-size:11px;padding:5px 10px;color:#34d399;">🛡️ Preview Admin</button>
+        <button type="button" onclick="enterLocalDemoMode('tutor')" class="btn btn-ghost" style="font-size:11px;padding:5px 10px;color:#38bdf8;">📘 Preview Tutor</button>
+        <button type="button" onclick="enterLocalDemoMode('superAdmin')" class="btn btn-ghost" style="font-size:11px;padding:5px 10px;color:#34d399;">🛡️ Preview Super Admin</button>
       </div>
     </div>
 
@@ -1046,49 +1175,67 @@
 ════════════════════════════════════════════════ -->
 <div id="student-shell">
   <header class="stu-topbar">
-    <div style="max-width:1060px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-          <svg width="18" height="18" viewBox="0 0 42 42" fill="none"><rect x="5" y="9" width="22" height="3" rx="1.5" fill="white"/><rect x="5" y="16" width="16" height="3" rx="1.5" fill="white" opacity=".65"/><circle cx="32" cy="31" r="8" stroke="white" stroke-width="2.5"/><path d="M29 31l2.5 2.5 4-5" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <div style="max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div id="stu-avatar-badge" style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;font-size:14px;color:#fff;">
+          🎓
         </div>
-        <div>
-          <div style="font-size:14px;font-weight:800;color:#f1f5f9;">MCQ Practice Pro</div>
-          <div style="font-size:11px;color:#94a3b8;" id="stu-topbar-user">Student Portal</div>
+        <div style="min-width:0;">
+          <div style="font-size:14px;font-weight:800;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="stu-topbar-title">MCQ Practice Pro</div>
+          <div style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="stu-topbar-user">Student Portal</div>
         </div>
       </div>
 
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span id="stu-sync-badge" class="sync-pill sync-cloud">● Online</span>
-        <button id="stu-pending-btn" onclick="manualRetryPendingSync()" class="hidden btn btn-ghost" style="font-size:11px;padding:5px 10px;color:#fbbf24;border-color:rgba(245,158,11,0.35);">↻ Sync Pending (<span id="stu-pending-count">0</span>)</button>
+        <button id="stu-pending-btn" onclick="manualRetryPendingSync()" class="hidden btn btn-ghost" style="font-size:11px;padding:5px 10px;color:#fbbf24;border-color:rgba(245,158,11,0.35);">↻ Sync (<span id="stu-pending-count">0</span>)</button>
         <button onclick="signOutUser()" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">Sign Out</button>
       </div>
     </div>
   </header>
 
   <nav class="stu-nav-bar" aria-label="Student navigation">
-    <div style="max-width:1060px;width:100%;margin:0 auto;display:flex;gap:4px;">
-      <button type="button" class="stu-tab-btn active" id="stu-tab-papers" onclick="showStudentTab('papers')">📚 My Papers</button>
-      <button type="button" class="stu-tab-btn" id="stu-tab-history" onclick="showStudentTab('history')">🕒 Attempt History</button>
-      <button type="button" class="stu-tab-btn" id="stu-tab-progress" onclick="showStudentTab('progress')">📈 My Progress</button>
-      <button type="button" class="stu-tab-btn" id="stu-tab-profile" onclick="showStudentTab('profile')">👤 Profile Details</button>
-      <button type="button" class="stu-tab-btn" id="stu-tab-backup" onclick="showStudentTab('backup')">💾 Backup &amp; Restore</button>
+    <div style="max-width:1080px;width:100%;margin:0 auto;display:flex;gap:4px;">
+      <button type="button" class="stu-tab-btn active" id="stu-tab-papers" onclick="showStudentTab('papers')">
+        <span class="stu-tab-icon">📚</span><span>Papers</span>
+      </button>
+      <button type="button" class="stu-tab-btn" id="stu-tab-history" onclick="showStudentTab('history')">
+        <span class="stu-tab-icon">🕒</span><span>Results</span>
+      </button>
+      <button type="button" class="stu-tab-btn" id="stu-tab-progress" onclick="showStudentTab('progress')">
+        <span class="stu-tab-icon">📈</span><span>Progress</span>
+      </button>
+      <button type="button" class="stu-tab-btn" id="stu-tab-backup" onclick="showStudentTab('backup')">
+        <span class="stu-tab-icon">🔄</span><span>Sync &amp; Backup</span>
+      </button>
+      <button type="button" class="stu-tab-btn" id="stu-tab-profile" onclick="showStudentTab('profile')">
+        <span class="stu-tab-icon">👤</span><span>Profile</span>
+      </button>
     </div>
   </nav>
 
   <!-- Tab 1: My Papers (Student Home) -->
   <section id="stu-page-papers" class="stu-page active">
-    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
-      <div>
-        <h1 class="neon-heading" style="font-size:22px;font-weight:900;" id="stu-greeting">Welcome back</h1>
-        <p style="font-size:13px;color:#94a3b8;margin-top:2px;">Choose a published paper below. Your first submitted Exam attempt syncs automatically; Practice sessions stay private on this device unless you choose Save to account.</p>
+    <div class="stu-hero-card">
+      <div style="min-width:0;flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <span class="badge badge-blue" id="stu-tutor-pill">Assigned Tutor: —</span>
+          <span class="badge badge-green" id="stu-last-sync-pill">Last synced: —</span>
+        </div>
+        <h1 class="neon-heading" style="font-size:22px;font-weight:900;line-height:1.25;" id="stu-greeting">Welcome back</h1>
+        <p style="font-size:12.5px;color:#cbd5e1;margin-top:4px;line-height:1.45;">Complete papers assigned by your tutor in Standard or Sri Lankan A/L OMR mode. Offline attempts are saved locally and sync automatically when online.</p>
       </div>
-      <button onclick="refreshStudentPortalData(true)" class="btn btn-ghost" style="font-size:12px;padding:6px 12px;">↻ Refresh Papers</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="refreshStudentPortalData(true)" class="btn btn-ghost" style="font-size:12px;padding:7px 12px;">↻ Refresh</button>
+      </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px;">
+    <div id="stu-next-assignment-banner" class="hidden" style="margin-bottom:18px;"></div>
+
+    <div class="resp-grid-4" style="margin-bottom:22px;">
       <div class="glass-2" style="padding:14px 16px;border-radius:12px;">
         <div style="font-size:24px;font-weight:900;color:#818cf8;" id="stu-stat-papers">0</div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin-top:2px;">Papers Available</div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin-top:2px;">Assigned Papers</div>
       </div>
       <div class="glass-2" style="padding:14px 16px;border-radius:12px;">
         <div style="font-size:24px;font-weight:900;color:#fbbf24;" id="stu-stat-attempts">0</div>
@@ -1105,17 +1252,22 @@
     </div>
 
     <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
-      <input id="stu-paper-search" type="text" class="inp" style="max-width:260px;" placeholder="🔍 Search my papers…" oninput="renderStudentPapers()">
-      <select id="stu-paper-subj" class="inp" style="max-width:190px;" onchange="renderStudentPapers()">
+      <input id="stu-paper-search" type="text" class="inp" style="flex:1;min-width:180px;max-width:280px;" placeholder="🔍 Search assigned papers…" oninput="renderStudentPapers()">
+      <select id="stu-paper-subj" class="inp" style="flex:1;min-width:140px;max-width:190px;" onchange="renderStudentPapers()">
         <option value="">All Subjects</option>
       </select>
-      <div style="margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:9px;padding:5px 10px;">
-        <span style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;">View:</span>
+      <select id="stu-paper-status" class="inp" style="flex:1;min-width:130px;max-width:170px;" onchange="renderStudentPapers()">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="completed">Completed</option>
+      </select>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:9px;padding:6px 10px;">
+        <span style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Mode:</span>
         <label style="font-size:12px;color:#e2e8f0;display:flex;align-items:center;gap:4px;cursor:pointer;">
           <input type="radio" name="stu-view-mode" value="standard" checked style="accent-color:#6366f1;"> Standard
         </label>
         <label style="font-size:12px;color:#e2e8f0;display:flex;align-items:center;gap:4px;cursor:pointer;">
-          <input type="radio" name="stu-view-mode" value="exam" style="accent-color:#6366f1;"> OMR Sheet
+          <input type="radio" name="stu-view-mode" value="exam" style="accent-color:#6366f1;"> OMR
         </label>
       </div>
     </div>
@@ -1127,15 +1279,15 @@
   <section id="stu-page-history" class="stu-page">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
       <div>
-        <h2 class="neon-heading" style="font-size:20px;font-weight:900;">My Attempt History</h2>
-        <p style="font-size:12.5px;color:#94a3b8;margin-top:2px;">Combined local practice attempts and cloud-saved records. Detailed selected options are available on the device where you took the attempt.</p>
+        <h2 class="neon-heading" style="font-size:20px;font-weight:900;">My Attempt History &amp; Results</h2>
+        <p style="font-size:12.5px;color:#94a3b8;margin-top:2px;">Client-reported practice &amp; exam results. Detailed question review is available on the device where you took the attempt.</p>
       </div>
     </div>
     <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
-      <select id="stu-hist-subj" class="inp" style="max-width:200px;" onchange="updateStudentHistoryPaperFilter(); renderStudentHistory();">
+      <select id="stu-hist-subj" class="inp" style="flex:1;min-width:150px;max-width:220px;" onchange="updateStudentHistoryPaperFilter(); renderStudentHistory();">
         <option value="">All Subjects</option>
       </select>
-      <select id="stu-hist-paper" class="inp" style="max-width:240px;" onchange="renderStudentHistory()">
+      <select id="stu-hist-paper" class="inp" style="flex:1;min-width:160px;max-width:260px;" onchange="renderStudentHistory()">
         <option value="">All Papers</option>
       </select>
     </div>
@@ -1148,7 +1300,7 @@
       <h2 class="neon-heading" style="font-size:20px;font-weight:900;">My Progress</h2>
       <p style="font-size:12.5px;color:#94a3b8;margin-top:2px;">Best, latest, and average scores per paper, plus your progress over time.</p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;" id="stu-prog-summary"></div>
+    <div class="resp-grid-4" style="margin-bottom:20px;" id="stu-prog-summary"></div>
     <div class="glass-2" style="padding:18px;border-radius:14px;margin-bottom:20px;">
       <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;">Score Progress Over Time</div>
       <div style="position:relative;height:240px;">
@@ -1169,16 +1321,16 @@
   <section id="stu-page-profile" class="stu-page">
     <div style="max-width:640px;">
       <h2 class="neon-heading" style="font-size:20px;font-weight:900;margin-bottom:4px;">Profile Details</h2>
-      <p style="font-size:12.5px;color:#94a3b8;margin-bottom:20px;">You can update your display name, medium, and class. Account identifiers and permissions are managed by your administrator.</p>
+      <p style="font-size:12.5px;color:#94a3b8;margin-bottom:20px;">You can update your display name, medium, and class. Account identifiers and tutor ownership are managed by your tutor/administrator.</p>
 
-      <div class="glass-2" style="padding:22px;border-radius:14px;margin-bottom:16px;">
+      <div class="glass-2" style="padding:20px;border-radius:14px;margin-bottom:16px;">
         <div style="font-size:11px;font-weight:700;color:#818cf8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;">Editable Personal Details</div>
         <div style="display:flex;flex-direction:column;gap:14px;">
           <div>
             <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Display Name</label>
             <input id="stu-prof-name" type="text" class="inp" maxlength="120">
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="resp-grid-2">
             <div>
               <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Medium</label>
               <select id="stu-prof-medium" class="inp">
@@ -1199,20 +1351,31 @@
         </div>
       </div>
 
-      <div class="glass-2" style="padding:22px;border-radius:14px;">
+      <div class="glass-2" style="padding:20px;border-radius:14px;">
         <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;">Administrator-Controlled Account Info</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;" id="stu-prof-readonly"></div>
+        <div class="resp-grid-2" style="font-size:13px;" id="stu-prof-readonly"></div>
       </div>
     </div>
   </section>
 
-  <!-- Tab 5: Personal Backup & Restore -->
+  <!-- Tab 5: Synchronization, Backup & Restore -->
   <section id="stu-page-backup" class="stu-page">
-    <div style="max-width:740px;">
-      <h2 class="neon-heading" style="font-size:20px;font-weight:900;margin-bottom:4px;">Personal Backup &amp; Restore</h2>
-      <p style="font-size:12.5px;color:#94a3b8;margin-bottom:20px;">Export only your own profile, local practice attempts, cached papers metadata, and cloud summaries. Passwords and tokens are never included.</p>
+    <div style="max-width:780px;">
+      <h2 class="neon-heading" style="font-size:20px;font-weight:900;margin-bottom:4px;">Synchronization &amp; Personal Backup</h2>
+      <p style="font-size:12.5px;color:#94a3b8;margin-bottom:20px;">Monitor your offline sync queue and export or restore your personal data. Passwords and tokens are never included.</p>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+      <div class="glass-2" style="padding:18px;border-radius:14px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#f1f5f9;">🔄 Synchronization Status</div>
+            <div style="font-size:12px;color:#94a3b8;" id="stu-sync-summary-text">Checking sync status…</div>
+          </div>
+          <button onclick="manualRetryPendingSync()" class="btn btn-primary" style="font-size:12px;padding:7px 14px;">↻ Sync Now</button>
+        </div>
+        <div id="stu-sync-queue-list" style="font-size:12px;color:#cbd5e1;"></div>
+      </div>
+
+      <div class="resp-grid-2">
         <div class="glass-2" style="padding:20px;border-radius:14px;">
           <div style="font-size:15px;font-weight:800;color:#f1f5f9;margin-bottom:6px;">📤 Export My Backup</div>
           <p style="font-size:12px;color:#94a3b8;margin-bottom:14px;line-height:1.5;">Optional: protect your backup file with a passphrase using browser AES-GCM encryption. <strong>If you forget your passphrase, the encrypted file cannot be opened.</strong></p>
@@ -1243,10 +1406,11 @@
      Shown ONLY for authenticated Admin accounts
 ════════════════════════════════════════════════ -->
 <div id="app-shell">
+  <div id="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
 
   <!-- Sidebar -->
   <nav id="sidebar">
-    <div id="sidebar-logo" onclick="showDashboard()" style="cursor:pointer;" title="Admin Dashboard">
+    <div id="sidebar-logo" onclick="showDashboard(); closeMobileSidebar();" style="cursor:pointer;" title="Dashboard">
       <div class="logo-icon">
         <svg width="18" height="18" viewBox="0 0 42 42" fill="none">
           <rect x="5" y="9" width="22" height="3" rx="1.5" fill="white"/>
@@ -1257,64 +1421,115 @@
       </div>
       <div>
         <div class="logo-text">MCQ Practice Pro</div>
-        <div class="logo-sub" id="admin-role-label">Admin Portal</div>
+        <div class="logo-sub" id="admin-role-label">Tutor Portal</div>
       </div>
     </div>
 
     <div class="nav-section">
-      <div class="nav-section-label">Exam</div>
-      <button class="nav-item" id="nav-home" onclick="showDashboard()">
+      <div class="nav-section-label">Workspace</div>
+      <button class="nav-item" id="nav-home" onclick="showDashboard(); closeMobileSidebar();">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-        Home
+        Overview
       </button>
-    </div>
-
-    <div class="nav-section">
-      <div class="nav-section-label">Papers</div>
-      <button class="nav-item" id="nav-papers" onclick="showManagePapers()">
+      <button class="nav-item" id="nav-students" onclick="showManageStudents(); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        My Students
+      </button>
+      <button class="nav-item" id="nav-paper-bank" onclick="showNetworkPage('paper-bank'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        My Paper Bank
+      </button>
+      <button class="nav-item" id="nav-assignments" onclick="showNetworkPage('assignments'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Assignments
+      </button>
+      <button class="nav-item" id="nav-papers" onclick="showManagePapers(); closeMobileSidebar();">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
-        Manage Papers
+        Paper Editor &amp; Keys
       </button>
-      <button class="nav-item" id="nav-subjects" onclick="showManageSubjects()">
+      <button class="nav-item" id="nav-subjects" onclick="showManageSubjects(); closeMobileSidebar();">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
         Subjects &amp; Lessons
       </button>
     </div>
 
     <div class="nav-section">
-      <div class="nav-section-label">People</div>
-      <button class="nav-item" id="nav-students" onclick="showManageStudents()">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-        Students
+      <div class="nav-section-label">Marketplace</div>
+      <button class="nav-item" id="nav-marketplace" onclick="showNetworkPage('marketplace'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Browse Marketplace
+      </button>
+      <button class="nav-item" id="nav-purchases" onclick="showNetworkPage('purchases'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        My Purchases
+      </button>
+      <button class="nav-item" id="nav-submissions" onclick="showNetworkPage('submissions'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        My Submissions
       </button>
     </div>
 
     <div class="nav-section">
-      <div class="nav-section-label">Analytics</div>
-      <button class="nav-item" id="nav-analytics" onclick="showStudentAnalytics()">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/><path d="M13 9l3 3-3 3"/></svg>
-        Student Analytics
+      <div class="nav-section-label">Performance &amp; Sync</div>
+      <button class="nav-item" id="nav-analytics" onclick="showStudentAnalytics(); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        Student Performance
       </button>
-      <button class="nav-item" id="nav-history" onclick="showHistory()">
+      <button class="nav-item" id="nav-history" onclick="showHistory(); closeMobileSidebar();">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         Attempt History
+      </button>
+      <button class="nav-item" id="nav-sync" onclick="showNetworkPage('sync'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        Synchronization
+        <span class="nav-badge hidden" id="nav-sync-badge">0</span>
+      </button>
+    </div>
+
+    <div class="nav-section superadmin-only hidden" id="nav-section-superadmin">
+      <div class="nav-section-label">Super Admin</div>
+      <button class="nav-item" id="nav-sa-overview" onclick="showNetworkPage('sa-overview'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Platform Overview
+      </button>
+      <button class="nav-item" id="nav-sa-tutors" onclick="showNetworkPage('sa-tutors'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        Tutor Management
+      </button>
+      <button class="nav-item" id="nav-sa-review" onclick="showNetworkPage('sa-review'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M9 15l2 2 4-4"/></svg>
+        Paper Review Queue
+        <span class="nav-badge hidden" id="nav-review-badge">0</span>
+      </button>
+      <button class="nav-item" id="nav-sa-marketplace" onclick="showNetworkPage('sa-marketplace'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+        Marketplace Admin
+      </button>
+      <button class="nav-item" id="nav-sa-payments" onclick="showNetworkPage('sa-payments'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Purchases &amp; Payments
+        <span class="nav-badge hidden" id="nav-payments-badge">0</span>
+      </button>
+      <button class="nav-item" id="nav-sa-audit" onclick="showNetworkPage('sa-audit'); closeMobileSidebar();">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Audit Logs &amp; Settings
       </button>
     </div>
 
     <div id="sidebar-bottom">
-      <button class="nav-item" onclick="syncAdminCloudData(true)" style="margin-bottom:4px;">
+      <button class="nav-item" onclick="syncAdminCloudData(true); closeMobileSidebar();" style="margin-bottom:4px;">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
         Sync Cloud
       </button>
-      <button class="nav-item" onclick="goToLogin()" style="margin-bottom:6px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.25);">
+      <button class="nav-item" onclick="goToLogin(); closeMobileSidebar();" style="margin-bottom:6px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.25);">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         Test Exam UI
       </button>
-      <button class="nav-item" onclick="openBackupModal()">
+      <button class="nav-item" onclick="openBackupModal(); closeMobileSidebar();">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Backup &amp; Restore
       </button>
-      <button class="nav-item" onclick="signOutUser()" style="margin-top:4px;color:#fb7185;">
+      <button class="nav-item" onclick="signOutUser(); closeMobileSidebar();" style="margin-top:4px;color:#fb7185;">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         Sign Out
       </button>
@@ -1324,14 +1539,22 @@
   <!-- Main content area (topbar + pages) -->
   <div id="main-area">
     <div id="topbar">
+      <button id="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
       <div id="topbar-title">Dashboard</div>
       <div id="topbar-actions"></div>
     </div>
-    <!-- Admin pages injected here by showAdminPage() -->
+    <!-- Admin / Tutor pages injected here by showScreen() -->
     <div id="admin-content" style="display:flex; flex-direction:column; flex:1;"></div>
   </div>
 
 </div><!-- end #app-shell -->
+
+<!-- Dedicated dynamic screen for Tutor Network & Marketplace pages -->
+<div id="screen-network" class="screen flex-col">
+  <div class="page-content" id="network-page-container"></div>
+</div>
 
 <!-- ════════════════════════════════════════════════
      SCREEN 1 · ADMIN EXAM SIMULATOR TESTER
@@ -2767,6 +2990,16 @@ class LocalStoreDB {
         this.paperCache = new LocalStoreTable(name, 'paperCache');
         this.studentAttempts = new LocalStoreTable(name, 'studentAttempts');
         this.studentSettings = new LocalStoreTable(name, 'studentSettings');
+        this.tutors = new LocalStoreTable(name, 'tutors');
+        this.paperVersions = new LocalStoreTable(name, 'paperVersions');
+        this.paperAssignments = new LocalStoreTable(name, 'paperAssignments');
+        this.paperSubmissions = new LocalStoreTable(name, 'paperSubmissions');
+        this.marketplaceListings = new LocalStoreTable(name, 'marketplaceListings');
+        this.purchases = new LocalStoreTable(name, 'purchases');
+        this.tutorPaperBank = new LocalStoreTable(name, 'tutorPaperBank');
+        this.syncQueue = new LocalStoreTable(name, 'syncQueue');
+        this.auditLogs = new LocalStoreTable(name, 'auditLogs');
+        this.platformSettings = new LocalStoreTable(name, 'platformSettings');
     }
 }
 
@@ -2785,6 +3018,26 @@ db.version(6).stores({
     paperCache: '++id, [uid+paperId], uid, paperId, subject, updatedAt',
     studentAttempts: '++id, &localId, uid, paperId, [uid+paperId], syncStatus, syncIntent, submittedAt',
     studentSettings: '&uid, updatedAt'
+});
+// Version 7: Tutor Network & Paper Marketplace upgrade — preserves all v6 tables
+db.version(7).stores({
+    attempts: '++id, subject, paperName, date',
+    papers: '++id, paperId, ownerTutorId, subject, paperName, code',
+    students: '++id, uid, tutorId, username, indexNum, name',
+    subjects: '++id, name',
+    paperCache: '++id, [uid+paperId], uid, paperId, subject, updatedAt',
+    studentAttempts: '++id, &localId, uid, tutorId, paperId, [uid+paperId], syncStatus, syncIntent, submittedAt',
+    studentSettings: '&uid, updatedAt',
+    tutors: '&uid, status, username',
+    paperVersions: '&versionId, paperId, versionNumber, createdAt',
+    paperAssignments: '&assignmentId, tutorId, studentId, paperId, versionId, status',
+    paperSubmissions: '&submissionId, paperId, versionId, ownerTutorId, reviewStatus',
+    marketplaceListings: '&listingId, paperId, versionId, sellerTutorId, status',
+    purchases: '&purchaseId, buyerTutorId, sellerTutorId, listingId, paperId, paymentStatus',
+    tutorPaperBank: '&bankKey, tutorUid, sourceType, sourcePaperId, accessStatus',
+    syncQueue: '&operationId, ownerUid, operationType, status, createdAt',
+    auditLogs: '&logId, actorUid, action, targetType, createdAt',
+    platformSettings: '&settingId'
 });
 
 async function ensureDB() {
@@ -3160,6 +3413,23 @@ async function deleteSubject(name) {
     renderSubjectsList();
 }
 
+async function getTutorLimitForCurrentUser() {
+    if (!CURRENT_USER) return 10;
+    const tRow = await db.tutors.get(CURRENT_USER.uid).catch(() => null);
+    if (tRow && typeof tRow.studentLimit === 'number') return tRow.studentLimit;
+    if (typeof CURRENT_USER.studentLimit === 'number') return CURRENT_USER.studentLimit;
+    return isSuperAdminUser() ? 5 : 10;
+}
+
+function getOwnedStudentsList() {
+    if (!CURRENT_USER) return [];
+    if (isSuperAdminUser()) {
+        // Super Admin's own teaching students (owned by them or legacy unassigned)
+        return STUDENTS_CACHE.filter(s => !s.tutorId || s.tutorId === CURRENT_USER.uid);
+    }
+    return STUDENTS_CACHE.filter(s => s.tutorId === CURRENT_USER.uid);
+}
+
 async function loadStudents() {
     STUDENTS_CACHE = await db.students.toArray();
     refreshStudentIndexList();
@@ -3168,13 +3438,13 @@ async function loadStudents() {
 function refreshStudentIndexList() {
     const dl = document.getElementById('student-index-list');
     if (!dl) return;
-    dl.innerHTML = STUDENTS_CACHE.map(s =>
+    dl.innerHTML = getOwnedStudentsList().map(s =>
         `<option value="${escAttr(s.indexNum)}">${escAttr(s.name)}</option>`).join('');
 }
 
 function onStudentIndexInput() {
     const idxField = document.getElementById('inp-index');
-    const match = STUDENTS_CACHE.find(s => s.indexNum === idxField.value.trim());
+    const match = getOwnedStudentsList().find(s => s.indexNum === idxField.value.trim());
     if (match) {
         document.getElementById('inp-name').value = match.name;
         if (match.medium) document.getElementById('inp-medium').value = match.medium;
@@ -3185,14 +3455,39 @@ async function showManageStudents() {
     if (!requireAdmin()) return;
     await loadStudents();
     if (isFirebaseActiveSession()) await syncAdminUsersFromCloud();
-    renderStudentsList();
+    await renderStudentsList();
     showScreen('managestudents');
 }
 
-function renderStudentsList() {
+async function renderStudentsList() {
     const container = document.getElementById('managestudents-content');
     const query = (document.getElementById('ms-search').value || '').toLowerCase().trim();
-    let list = STUDENTS_CACHE;
+    const owned = getOwnedStudentsList();
+    const limit = await getTutorLimitForCurrentUser();
+    const activeCount = owned.filter(s => s.active !== false).length;
+    const remaining = Math.max(0, limit - activeCount);
+    const overLimit = activeCount > limit;
+    const pct = limit > 0 ? Math.min(100, Math.round((activeCount / limit) * 100)) : 100;
+
+    const capacityBanner = `
+        <div class="glass-2 rounded-xl p-4 mb-4 flex items-center justify-between flex-wrap gap-3" style="border-color:${overLimit ? 'rgba(244,63,94,0.4)' : 'rgba(99,102,241,0.28)'}">
+            <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Student Seat Capacity</div>
+                <div class="text-sm font-bold text-white mt-0.5">
+                    ${activeCount} / ${limit} active students
+                    <span class="text-xs font-semibold ml-2 ${overLimit ? 'text-rose-400' : (remaining === 0 ? 'text-amber-400' : 'text-emerald-400')}">
+                        ${overLimit ? `⚠ Over limit by ${activeCount - limit} — deactivate students or contact Super Admin` : `${remaining} place${remaining !== 1 ? 's' : ''} remaining (inactive students do not use a seat)`}
+                    </span>
+                </div>
+            </div>
+            <div style="width:180px;max-width:100%;">
+                <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;">
+                    <div style="height:100%;width:${pct}%;background:${overLimit ? '#f43f5e' : (remaining === 0 ? '#f59e0b' : '#10b981')};border-radius:999px;"></div>
+                </div>
+            </div>
+        </div>`;
+
+    let list = owned;
     if (query) list = list.filter(s =>
         (s.name || '').toLowerCase().includes(query) ||
         (s.indexNum || '').toLowerCase().includes(query) ||
@@ -3200,13 +3495,13 @@ function renderStudentsList() {
     );
 
     if (!list.length) {
-        container.innerHTML = `<div class="glass-2 rounded-2xl p-8 text-center text-slate-400">
-            ${STUDENTS_CACHE.length ? 'No students match your search.' : 'No students registered yet. Click "+ Add Student" to create a student account.'}
+        container.innerHTML = capacityBanner + `<div class="glass-2 rounded-2xl p-8 text-center text-slate-400">
+            ${owned.length ? 'No students match your search.' : 'No students registered yet. Click "+ Add Student" to create a student account.'}
         </div>`;
         return;
     }
 
-    container.innerHTML = `<div class="space-y-3">` + list.map(s => {
+    container.innerHTML = capacityBanner + `<div class="space-y-3">` + list.map(s => {
         const isActive = s.active !== false;
         const statusBadge = isActive
             ? `<span class="badge badge-green">Active</span>`
@@ -3315,6 +3610,29 @@ async function saveStudent() {
     if (dupUser) { err.textContent = `Username "${usernameRaw}" is already used by ${dupUser.name}.`; err.classList.remove('hidden'); return; }
 
     const existing = msEditingId ? STUDENTS_CACHE.find(x => x.id === msEditingId) : null;
+    const isActivatingOrNewActive = active && (!existing || existing.active === false);
+    if (isActivatingOrNewActive) {
+        const limit = await getTutorLimitForCurrentUser();
+        const ownedActive = getOwnedStudentsList().filter(s => s.active !== false && s.id !== msEditingId).length;
+        if (ownedActive >= limit) {
+            err.textContent = `Student limit reached (${ownedActive} / ${limit} active students). Deactivate an existing student or ask the Super Admin to increase your limit.`;
+            err.classList.remove('hidden');
+            return;
+        }
+        if (isFirebaseActiveSession()) {
+            const snap = await fbDb().collection('students')
+                .where('tutorId', '==', CURRENT_USER.uid)
+                .where('active', '==', true)
+                .get();
+            const cloudActive = snap.docs.filter(d => !existing || d.id !== existing.uid).length;
+            if (cloudActive >= limit) {
+                err.textContent = `Server limit reached (${cloudActive} / ${limit} active students).`;
+                err.classList.remove('hidden');
+                return;
+            }
+        }
+    }
+
     const needsAuthCreate = (!existing || !existing.uid) && isFirebaseActiveSession();
     if (needsAuthCreate && (!password || password.length < 6)) {
         err.textContent = 'Enter an initial password of at least 6 characters to create this student\'s login account.';
@@ -3328,10 +3646,11 @@ async function saveStudent() {
     try {
         let uid = existing ? (existing.uid || '') : '';
         const now = new Date().toISOString();
+        const tutorId = existing && existing.tutorId ? existing.tutorId : CURRENT_USER.uid;
 
         if (isFirebaseActiveSession()) {
             if (!uid) {
-                // Create Firebase Auth user using a secondary app instance so Admin stays signed in
+                // Create Firebase Auth user using a secondary app instance so Tutor/Admin stays signed in
                 uid = await provisionStudentAuthAccount(usernameRaw, password);
             }
             const userPayload = {
@@ -3341,18 +3660,30 @@ async function saveStudent() {
                 medium,
                 className,
                 contact,
+                tutorId,
                 role: 'student',
                 active,
                 updatedAt: now
             };
             if (!existing || !existing.createdAt) userPayload.createdAt = now;
             await fbDb().collection('users').doc(uid).set(userPayload, { merge: true });
+            await fbDb().collection('students').doc(uid).set({
+                tutorId,
+                displayName: name,
+                username: usernameRaw,
+                indexNumber: indexNum,
+                medium,
+                className,
+                active,
+                createdAt: userPayload.createdAt || now,
+                updatedAt: now
+            }, { merge: true });
         } else if (!uid) {
             uid = 'demo-stu-' + usernameRaw;
         }
 
         // Save profile to local Dexie (NEVER store password!)
-        const localPayload = { uid, username: usernameRaw, name, indexNum, medium, className, contact, active, updatedAt: now };
+        const localPayload = { uid, tutorId, username: usernameRaw, name, indexNum, medium, className, contact, active, updatedAt: now };
         if (msEditingId) {
             await db.students.update(msEditingId, localPayload);
         } else {
@@ -3361,7 +3692,7 @@ async function saveStudent() {
         }
 
         await loadStudents();
-        renderStudentsList();
+        await renderStudentsList();
         closeStudentEditor();
 
         if (needsAuthCreate) {
@@ -3382,16 +3713,23 @@ async function toggleStudentActive(id) {
     const s = STUDENTS_CACHE.find(x => x.id === id);
     if (!s) return;
     const nextActive = s.active === false;
-    try {
-        if (isFirebaseActiveSession() && s.uid) {
-            await fbDb().collection('users').doc(s.uid).update({
-                active: nextActive,
-                updatedAt: new Date().toISOString()
-            });
+    if (nextActive) {
+        const limit = await getTutorLimitForCurrentUser();
+        const ownedActive = getOwnedStudentsList().filter(x => x.active !== false && x.id !== id).length;
+        if (ownedActive >= limit) {
+            alert(`Cannot activate student: your active student limit (${ownedActive} / ${limit}) is reached.`);
+            return;
         }
-        await db.students.update(id, { active: nextActive });
+    }
+    try {
+        const now = new Date().toISOString();
+        if (isFirebaseActiveSession() && s.uid) {
+            await fbDb().collection('users').doc(s.uid).update({ active: nextActive, updatedAt: now });
+            await fbDb().collection('students').doc(s.uid).set({ active: nextActive, updatedAt: now }, { merge: true });
+        }
+        await db.students.update(id, { active: nextActive, updatedAt: now });
         await loadStudents();
-        renderStudentsList();
+        await renderStudentsList();
     } catch (e) {
         alert('Could not update account status: ' + (e && e.message ? e.message : e));
     }
@@ -4226,12 +4564,12 @@ let S = {
 };
 
 /* ─── SCREENS ─────────────────────────────────── */
-// Admin screens that live inside the app shell
+// Admin / Tutor screens that live inside the app shell
 const ADMIN_SCREEN_IDS = new Set([
     'dashboard',
     'managepapers','paper-editor','answerkey-editor','markpaper',
     'manualmarking','managestudents','managesubjects',
-    'history','student-analytics','student-detail'
+    'history','student-analytics','student-detail','network'
 ]);
 // Sidebar nav item → screen-id mapping
 const NAV_MAP = {
@@ -4244,28 +4582,58 @@ const NAV_MAP = {
 };
 const TOPBAR_TITLES = {
     'dashboard':       'Dashboard',
-    'managepapers':    'Manage Papers',
+    'managepapers':    'Paper Editor & Keys',
     'paper-editor':    'Paper Editor',
     'answerkey-editor':'Quick Answer Key',
     'markpaper':       'Mark Uploaded Paper',
     'manualmarking':   'Manual Marking',
-    'managestudents':  'Students',
+    'managestudents':  'My Students',
     'managesubjects':  'Subjects & Lessons',
     'history':         'Attempt History',
-    'student-analytics':'Student Analytics',
-    'student-detail':   'Student Detail'
+    'student-analytics':'Student Performance',
+    'student-detail':   'Student Detail',
+    'network':          'Tutor Network & Marketplace'
 };
 
+function isSuperAdminUser() {
+    return !!(CURRENT_USER && CURRENT_USER.active !== false && (CURRENT_USER.role === 'superAdmin' || CURRENT_USER.role === 'admin'));
+}
+
+function isTutorUser() {
+    return !!(CURRENT_USER && CURRENT_USER.active !== false && CURRENT_USER.role === 'tutor');
+}
+
 function requireAdmin() {
-    if (CURRENT_USER && CURRENT_USER.active !== false && CURRENT_USER.role === 'admin') {
+    if (isSuperAdminUser() || isTutorUser()) {
         return true;
     }
     if (CURRENT_USER && CURRENT_USER.role === 'student') {
         openStudentPortal();
     } else {
-        showAuthScreen('Please sign in with an administrator account.');
+        showAuthScreen('Please sign in with a tutor or administrator account.');
     }
     return false;
+}
+
+function requireSuperAdmin() {
+    if (isSuperAdminUser()) return true;
+    alert('This action is restricted to the Super Admin.');
+    return false;
+}
+
+function toggleMobileSidebar() {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
+    if (!sb) return;
+    const isOpen = sb.classList.toggle('mobile-open');
+    if (bd) bd.classList.toggle('active', isOpen);
+}
+
+function closeMobileSidebar() {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
+    if (sb) sb.classList.remove('mobile-open');
+    if (bd) bd.classList.remove('active');
 }
 
 function setActiveNav(screenId) {
@@ -7773,6 +8141,9 @@ async function initialiseApp() {
                     showAuthScreen('Your account is currently disabled. Contact your administrator.');
                     return;
                 }
+                const normalizedRole = (prof.role === 'superAdmin' || prof.role === 'admin')
+                    ? 'superAdmin'
+                    : (prof.role === 'tutor' ? 'tutor' : 'student');
                 CURRENT_USER = {
                     uid: fbUser.uid,
                     username: prof.username || fbUser.email || fbUser.uid,
@@ -7780,11 +8151,13 @@ async function initialiseApp() {
                     indexNumber: prof.indexNumber || prof.indexNum || '—',
                     medium: prof.medium || 'English',
                     className: prof.className || '',
-                    role: prof.role === 'admin' ? 'admin' : 'student',
+                    tutorId: prof.tutorId || '',
+                    studentLimit: typeof prof.studentLimit === 'number' ? prof.studentLimit : (normalizedRole === 'superAdmin' ? 5 : 10),
+                    role: normalizedRole,
                     active: true,
                     isDemo: false
                 };
-                if (CURRENT_USER.role === 'admin') {
+                if (CURRENT_USER.role === 'superAdmin' || CURRENT_USER.role === 'tutor') {
                     await enterAdminWorkspace();
                 } else {
                     await openStudentPortal('papers');
@@ -7840,15 +8213,31 @@ async function enterLocalDemoMode(role) {
     await loadCustomPapers();
     await loadStudents();
     refreshSubjectDropdown();
-    if (role === 'admin') {
+    await ensureDemoNetworkSeeded();
+    if (role === 'superAdmin' || role === 'admin') {
         CURRENT_USER = {
-            uid: 'demo-admin',
-            username: 'admin',
-            displayName: 'Administrator (Local Preview)',
-            indexNumber: 'ADMIN',
+            uid: 'demo-superadmin',
+            username: 'superadmin',
+            displayName: 'Platform Owner (Super Admin)',
+            indexNumber: 'SADMIN',
             medium: 'English',
-            className: 'Staff',
-            role: 'admin',
+            className: 'Platform Owner',
+            studentLimit: 5,
+            role: 'superAdmin',
+            active: true,
+            isDemo: true
+        };
+        await enterAdminWorkspace();
+    } else if (role === 'tutor') {
+        CURRENT_USER = {
+            uid: 'demo-tutor-a',
+            username: 'tutora',
+            displayName: 'Tutor A (Demo)',
+            indexNumber: 'TUTOR-A',
+            medium: 'English',
+            className: 'A/L Chemistry',
+            studentLimit: 10,
+            role: 'tutor',
             active: true,
             isDemo: true
         };
@@ -7861,6 +8250,7 @@ async function enterLocalDemoMode(role) {
             indexNumber: '504128',
             medium: 'English',
             className: '13-A',
+            tutorId: 'demo-tutor-a',
             role: 'student',
             active: true,
             isDemo: true
@@ -7922,24 +8312,32 @@ async function enterAdminWorkspace() {
     await loadCustomPapers();
     await loadStudents();
     await loadSubjects();
+    const isSA = isSuperAdminUser();
+    document.querySelectorAll('.superadmin-only').forEach(el => el.classList.toggle('hidden', !isSA));
     const roleLabel = document.getElementById('admin-role-label');
-    if (roleLabel) roleLabel.textContent = `${CURRENT_USER.displayName} · Admin`;
+    if (roleLabel) roleLabel.textContent = `${CURRENT_USER.displayName} · ${isSA ? 'Super Admin' : 'Tutor'}`;
     if (isFirebaseActiveSession()) {
         await syncAdminCloudData(false);
     }
+    await refreshNetworkBadges();
     refreshSubjectDropdown();
     showDashboard();
 }
 
 async function syncAdminUsersFromCloud() {
     if (!isFirebaseActiveSession() || !requireAdmin()) return;
-    const snap = await fbDb().collection('users').where('role', '==', 'student').get();
+    let q = fbDb().collection('users').where('role', '==', 'student');
+    if (!isSuperAdminUser()) {
+        q = q.where('tutorId', '==', CURRENT_USER.uid);
+    }
+    const snap = await q.get();
     const existing = await db.students.toArray();
     for (const doc of snap.docs) {
         const d = doc.data() || {};
         const match = existing.find(s => s.uid === doc.id || (d.indexNumber && s.indexNum === d.indexNumber));
         const rowData = {
             uid: doc.id,
+            tutorId: d.tutorId || CURRENT_USER.uid,
             username: d.username || '',
             name: d.displayName || d.name || d.username || 'Student',
             indexNum: d.indexNumber || '—',
@@ -8272,6 +8670,8 @@ async function savePaperPublishSettings() {
 }
 
 /* ─── STUDENT PORTAL ──────────────────────────────────────────────── */
+let STUDENT_ASSIGNMENTS_MAP = {};
+
 async function openStudentPortal(tab = 'papers') {
     if (!CURRENT_USER) { showAuthScreen(); return; }
     document.getElementById('app-shell').classList.remove('visible');
@@ -8281,10 +8681,20 @@ async function openStudentPortal(tab = 'papers') {
     const stuShell = document.getElementById('student-shell');
     stuShell.classList.add('visible');
 
+    const initials = (CURRENT_USER.displayName || 'S').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    const avatarEl = document.getElementById('stu-avatar-badge');
+    if (avatarEl) avatarEl.textContent = initials || '🎓';
     const topUser = document.getElementById('stu-topbar-user');
-    if (topUser) topUser.textContent = `${CURRENT_USER.displayName} · ${CURRENT_USER.indexNumber}`;
+    if (topUser) topUser.textContent = `${CURRENT_USER.displayName} · ${CURRENT_USER.indexNumber}${CURRENT_USER.className ? ' · ' + CURRENT_USER.className : ''}`;
     const greet = document.getElementById('stu-greeting');
     if (greet) greet.textContent = `Welcome, ${CURRENT_USER.displayName}`;
+    const tutorPill = document.getElementById('stu-tutor-pill');
+    if (tutorPill) {
+        let tutorLabel = CURRENT_USER.tutorId ? CURRENT_USER.tutorId : 'Platform';
+        const tRow = CURRENT_USER.tutorId ? await db.tutors.get(CURRENT_USER.tutorId).catch(() => null) : null;
+        if (tRow && tRow.displayName) tutorLabel = tRow.displayName;
+        tutorPill.textContent = `Tutor: ${tutorLabel}`;
+    }
 
     updateOnlineSyncIndicator();
     await refreshStudentPortalData(false);
@@ -8303,12 +8713,41 @@ function showStudentTab(tab) {
     else if (tab === 'history') renderStudentHistory();
     else if (tab === 'progress') renderStudentProgress();
     else if (tab === 'profile') renderStudentProfile();
+    else if (tab === 'backup') renderStudentSyncTab();
+}
+
+function renderStudentSyncTab() {
+    const sumEl = document.getElementById('stu-sync-summary-text');
+    const listEl = document.getElementById('stu-sync-queue-list');
+    const pending = STUDENT_LOCAL_ATTEMPTS.filter(a => a.syncStatus === 'pending');
+    const failed = STUDENT_LOCAL_ATTEMPTS.filter(a => a.syncStatus === 'failed');
+    const lastSync = localStorage.getItem('MCQ_STU_LAST_SYNC_' + (CURRENT_USER?.uid || ''));
+    if (sumEl) {
+        sumEl.textContent = `Status: ${navigator.onLine ? 'Online' : 'Offline'} · Pending: ${pending.length} · Failed: ${failed.length} · Last synced: ${lastSync ? new Date(lastSync).toLocaleString() : 'Never'}`;
+    }
+    if (listEl) {
+        const queued = [...pending, ...failed];
+        if (!queued.length) {
+            listEl.innerHTML = `<div style="padding:10px 12px;border-radius:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);color:#34d399;">✓ All eligible exam attempts are synchronized.</div>`;
+        } else {
+            listEl.innerHTML = queued.map(a => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);margin-bottom:6px;">
+                    <div>
+                        <div style="font-weight:700;color:#f1f5f9;">${escAttr(a.paperName || a.paperId)}</div>
+                        <div style="font-size:11px;color:#94a3b8;">Score: ${a.scorePct}% · ${new Date(a.submittedAt).toLocaleString()}${a.syncError ? ' · ' + escAttr(a.syncError) : ''}</div>
+                    </div>
+                    <span class="badge ${a.syncStatus === 'failed' ? 'badge-red' : 'badge-amber'}">${escAttr(a.syncStatus)}</span>
+                </div>
+            `).join('');
+        }
+    }
 }
 
 function updateOnlineSyncIndicator() {
     const badge = document.getElementById('stu-sync-badge');
     const pendingBtn = document.getElementById('stu-pending-btn');
     const pendingCnt = document.getElementById('stu-pending-count');
+    const lastSyncPill = document.getElementById('stu-last-sync-pill');
     if (badge) {
         if (!isFirebaseConfigured()) {
             badge.className = 'sync-pill sync-local';
@@ -8325,6 +8764,10 @@ function updateOnlineSyncIndicator() {
     if (pendingBtn && pendingCnt) {
         pendingCnt.textContent = pending.length;
         pendingBtn.classList.toggle('hidden', pending.length === 0);
+    }
+    if (lastSyncPill && CURRENT_USER) {
+        const lastSync = localStorage.getItem('MCQ_STU_LAST_SYNC_' + CURRENT_USER.uid);
+        lastSyncPill.textContent = lastSync ? `Synced ${new Date(lastSync).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}` : 'Offline Ready';
     }
 }
 
@@ -8363,10 +8806,14 @@ async function loadStudentAllowedPapers(forceNetwork = false) {
 
     if (!isFirebaseActiveSession()) {
         // Local Demo Preview ONLY (when Firebase is not configured)
+        STUDENT_ASSIGNMENTS_MAP = {};
+        const localAssigns = await db.paperAssignments.where('studentId').equals(uid).toArray().catch(() => []);
+        localAssigns.forEach(a => { if (a.status !== 'cancelled') STUDENT_ASSIGNMENTS_MAP[a.paperId] = a; });
         const localPapers = await db.papers.toArray();
         const allowed = localPapers.filter(p =>
             p.visibility === 'all' ||
             p.publishedToAll === true ||
+            !!STUDENT_ASSIGNMENTS_MAP[p.paperId] ||
             (p.visibility === 'selected' && Array.isArray(p.allowedUids) && (p.allowedUids.includes(uid) || p.allowedUids.length > 0))
         );
         if (allowed.length) {
@@ -8410,15 +8857,32 @@ async function loadStudentAllowedPapers(forceNetwork = false) {
             .get();
         allSnap.docs.forEach(d => { paperDocsMap[d.id] = d.data(); });
 
-        // 2. Papers explicitly assigned to this student UID
+        // 2. Papers explicitly assigned to this student UID via paperAccess or paperAssignments
+        STUDENT_ASSIGNMENTS_MAP = {};
+        try {
+            const assignSnap = await fbDb().collection('paperAssignments')
+                .where('studentId', '==', uid)
+                .get();
+            assignSnap.docs.forEach(d => {
+                const a = d.data() || {};
+                if (a.status !== 'cancelled' && a.paperId) {
+                    STUDENT_ASSIGNMENTS_MAP[a.paperId] = Object.assign({ assignmentId: d.id }, a);
+                }
+            });
+        } catch (_) {}
+
         const accessSnap = await fbDb().collection('users').doc(uid).collection('paperAccess')
             .where('active', '==', true)
             .get();
-        for (const acc of accessSnap.docs) {
-            if (!paperDocsMap[acc.id]) {
+        const assignedPaperIds = new Set([
+            ...accessSnap.docs.map(d => d.id),
+            ...Object.keys(STUDENT_ASSIGNMENTS_MAP)
+        ]);
+        for (const pId of assignedPaperIds) {
+            if (!paperDocsMap[pId]) {
                 try {
-                    const pDoc = await fbDb().collection('papers').doc(acc.id).get();
-                    if (pDoc.exists && pDoc.data().active === true) {
+                    const pDoc = await fbDb().collection('papers').doc(pId).get();
+                    if (pDoc.exists && pDoc.data().active !== false) {
                         paperDocsMap[pDoc.id] = pDoc.data();
                     }
                 } catch (_) {}
@@ -8558,6 +9022,32 @@ function renderStudentHome() {
     document.getElementById('stu-stat-best').textContent = bestScore;
     document.getElementById('stu-stat-avg').textContent = avgScore;
 
+    // Highlight next unattempted paper
+    const bannerEl = document.getElementById('stu-next-assignment-banner');
+    if (bannerEl) {
+        const attemptedIds = new Set(STUDENT_COMBINED_ATTEMPTS.map(a => a.paperId));
+        const nextPaper = STUDENT_PAPERS.find(p => !attemptedIds.has(p.paperId));
+        if (nextPaper) {
+            const assign = STUDENT_ASSIGNMENTS_MAP[nextPaper.paperId];
+            const dueTxt = assign && assign.dueAt ? ` · Due ${new Date(assign.dueAt).toLocaleDateString()}` : '';
+            bannerEl.innerHTML = `
+                <div class="glass-2" style="padding:14px 16px;border-radius:14px;border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.06);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                    <div>
+                        <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#34d399;">Up Next · Assigned Paper</div>
+                        <div style="font-size:14.5px;font-weight:800;color:#f1f5f9;margin-top:2px;">${escAttr(nextPaper.title)}</div>
+                        <div style="font-size:12px;color:#94a3b8;">${escAttr(nextPaper.subject)} · ${nextPaper.questionCount} Questions${escAttr(dueTxt)}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button onclick='startStudentPaper(${JSON.stringify(nextPaper.paperId)}, "exam")' class="btn btn-success" style="font-size:12px;padding:7px 14px;">▶ Start Exam</button>
+                        <button onclick='startStudentPaper(${JSON.stringify(nextPaper.paperId)}, "practice")' class="btn btn-ghost" style="font-size:12px;padding:7px 12px;">Practice</button>
+                    </div>
+                </div>`;
+            bannerEl.classList.remove('hidden');
+        } else {
+            bannerEl.classList.add('hidden');
+        }
+    }
+
     // Populate subject filter
     const subjSel = document.getElementById('stu-paper-subj');
     if (subjSel) {
@@ -8574,15 +9064,20 @@ function renderStudentPapers() {
     if (!listEl) return;
     const q = (document.getElementById('stu-paper-search')?.value || '').toLowerCase().trim();
     const subj = document.getElementById('stu-paper-subj')?.value || '';
+    const statusFilter = document.getElementById('stu-paper-status')?.value || '';
 
-    const filtered = STUDENT_PAPERS.filter(p =>
-        (!subj || p.subject === subj) &&
-        (!q || (p.title || '').toLowerCase().includes(q) || (p.subject || '').toLowerCase().includes(q))
-    );
+    const filtered = STUDENT_PAPERS.filter(p => {
+        const paperAttempts = STUDENT_COMBINED_ATTEMPTS.filter(a => a.paperId === p.paperId);
+        const attempted = paperAttempts.length > 0;
+        if (statusFilter === 'pending' && attempted) return false;
+        if (statusFilter === 'completed' && !attempted) return false;
+        return (!subj || p.subject === subj) &&
+            (!q || (p.title || '').toLowerCase().includes(q) || (p.subject || '').toLowerCase().includes(q));
+    });
 
     if (!filtered.length) {
         listEl.innerHTML = `<div class="glass-2 rounded-2xl p-8 text-center text-slate-400" style="grid-column:1/-1;">
-            ${STUDENT_PAPERS.length ? 'No papers match your filter.' : 'No papers have been published to your account yet. Check back with your administrator.'}
+            ${STUDENT_PAPERS.length ? 'No papers match your filter.' : 'No papers have been assigned to your account yet. Check back with your tutor.'}
         </div>`;
         return;
     }
@@ -8593,23 +9088,28 @@ function renderStudentPapers() {
         const best = attempted ? Math.max(...paperAttempts.map(a => a.scorePct || 0)) : null;
         const hasCloudFirst = STUDENT_CLOUD_ATTEMPTS.some(c => c.paperId === p.paperId) ||
             STUDENT_LOCAL_ATTEMPTS.some(a => a.paperId === p.paperId && a.syncStatus === 'pending' && a.syncIntent === 'auto-first');
+        const assign = STUDENT_ASSIGNMENTS_MAP[p.paperId];
+        const dueDate = assign && assign.dueAt ? new Date(assign.dueAt) : null;
+        const isOverdue = !attempted && dueDate && dueDate.getTime() < Date.now();
 
         const statusBadge = attempted
-            ? `<span class="badge badge-green">Attempted (${paperAttempts.length}) · Best ${best}%</span>`
-            : `<span class="badge badge-blue">Not Attempted</span>`;
-        const examLabel = hasCloudFirst ? 'Start Exam (Repeat)' : 'Start Exam';
+            ? `<span class="badge badge-green">Completed (${paperAttempts.length}) · Best ${best}%</span>`
+            : (isOverdue ? `<span class="badge badge-red">Overdue</span>` : `<span class="badge badge-blue">Pending</span>`);
+        const examLabel = hasCloudFirst ? 'Repeat Exam' : 'Start Exam';
+        const dueInfo = dueDate ? ` · Due ${dueDate.toLocaleDateString()}` : '';
+        const verInfo = assign && assign.versionId ? ` · v${escAttr(assign.versionNumber || '1')}` : '';
 
         return `
-        <div class="glass-2 rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div class="stu-paper-card">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
                     <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${escAttr(p.subject)}</span>
                     ${statusBadge}
                 </div>
                 <div class="text-base font-extrabold text-white leading-snug">${escAttr(p.title)}</div>
-                <div class="text-xs text-slate-400 mt-1">${p.questionCount} questions · 2h 00m timer</div>
+                <div class="text-xs text-slate-400 mt-1">${p.questionCount} questions · 2h 00m timer${escAttr(verInfo)}${escAttr(dueInfo)}</div>
             </div>
-            <div class="flex gap-2 pt-2 border-t border-white/5">
+            <div class="flex gap-2 pt-2 border-t border-white/5 mt-auto">
                 <button onclick='startStudentPaper(${JSON.stringify(p.paperId)}, "exam")' class="btn btn-primary flex-1 py-2 text-xs font-bold">${examLabel}</button>
                 <button onclick='startStudentPaper(${JSON.stringify(p.paperId)}, "practice")' class="btn btn-ghost flex-1 py-2 text-xs font-bold">Practice</button>
             </div>
@@ -9410,6 +9910,1238 @@ async function confirmStudentRestore() {
     alert(`Restore complete! Imported ${toImport.length} attempt(s) into your current account.`);
 }
 
+</script>
+
+<!-- Reusable Modal for Tutor Network, Paper Bank, Assignments & Marketplace -->
+<div id="mod-network-modal" class="modal-backdrop hidden">
+  <div class="modal-box" id="mod-network-box" style="max-width:560px;"></div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   TUTOR NETWORK & PAPER MARKETPLACE MODULE
+   Implements Super Admin, Tutor, Private Paper Bank, Assignments,
+   Marketplace Submissions/Reviews, Manual Purchases, Entitlements,
+   Sync Queue, and Audit Logs.
+════════════════════════════════════════════════════════════════════ */
+
+let CURRENT_NETWORK_PAGE = 'paper-bank';
+const NETWORK_NAV_MAP = {
+    'paper-bank':     'nav-paper-bank',
+    'assignments':    'nav-assignments',
+    'marketplace':    'nav-marketplace',
+    'purchases':      'nav-purchases',
+    'submissions':    'nav-submissions',
+    'sync':           'nav-sync',
+    'sa-overview':    'nav-sa-overview',
+    'sa-tutors':      'nav-sa-tutors',
+    'sa-review':      'nav-sa-review',
+    'sa-marketplace': 'nav-sa-marketplace',
+    'sa-payments':    'nav-sa-payments',
+    'sa-audit':       'nav-sa-audit'
+};
+const NETWORK_TITLES = {
+    'paper-bank':     'My Paper Bank',
+    'assignments':    'Student Assignments',
+    'marketplace':    'Paper Marketplace',
+    'purchases':      'My Purchases',
+    'submissions':    'My Marketplace Submissions',
+    'sync':           'Synchronization',
+    'sa-overview':    'Platform Overview (Super Admin)',
+    'sa-tutors':      'Tutor Management',
+    'sa-review':      'Paper Review Queue',
+    'sa-marketplace': 'Marketplace Management',
+    'sa-payments':    'Purchases & Payment Review',
+    'sa-audit':       'Audit Logs & Platform Settings'
+};
+
+function openNetworkModal(html, maxWidth = 560) {
+    const box = document.getElementById('mod-network-box');
+    const wrap = document.getElementById('mod-network-modal');
+    if (!box || !wrap) return;
+    box.style.maxWidth = maxWidth + 'px';
+    box.innerHTML = html;
+    wrap.classList.remove('hidden');
+}
+
+function closeNetworkModal() {
+    const wrap = document.getElementById('mod-network-modal');
+    if (wrap) wrap.classList.add('hidden');
+}
+
+function newOpId(prefix = 'op') {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+async function getPlatformSettings() {
+    const row = await db.platformSettings.get('global').catch(() => null);
+    return row || {
+        settingId: 'global',
+        defaultSuperAdminLimit: 5,
+        defaultTutorLimit: 10,
+        currency: 'LKR',
+        paymentInstructions: 'Bank Transfer: Commercial Bank · Acc: 1000-0000-00 · Branch: Colombo. Upload or enter your transaction reference ID after transfer.',
+        marketplaceRules: '1. Submit only original papers you created or have permission to distribute.\n2. Purchased papers are for your own teaching and your own students only.\n3. Reselling or republishing purchased papers is prohibited.',
+        updatedAt: new Date().toISOString()
+    };
+}
+
+async function recordAuditLog(action, targetType, targetId, details = '') {
+    const log = {
+        logId: newOpId('audit'),
+        actorUid: CURRENT_USER ? CURRENT_USER.uid : 'system',
+        actorName: CURRENT_USER ? CURRENT_USER.displayName : 'System',
+        action,
+        targetType,
+        targetId,
+        details,
+        createdAt: new Date().toISOString()
+    };
+    await db.auditLogs.put(log);
+    if (isFirebaseActiveSession() && isSuperAdminUser()) {
+        try { await fbDb().collection('auditLogs').doc(log.logId).set(log); } catch (_) {}
+    }
+}
+
+async function enqueueSyncOperation(operationType, payload) {
+    const op = {
+        operationId: newOpId('sync'),
+        ownerUid: CURRENT_USER ? CURRENT_USER.uid : 'anon',
+        operationType,
+        payload,
+        status: 'pending',
+        errorMessage: '',
+        createdAt: new Date().toISOString(),
+        processedAt: ''
+    };
+    await db.syncQueue.put(op);
+    await refreshNetworkBadges();
+    return op;
+}
+
+async function ensureDemoNetworkSeeded() {
+    const existingTutors = await db.tutors.toArray();
+    if (existingTutors.length > 0) return;
+
+    const now = new Date().toISOString();
+    const seedTutors = [
+        { uid: 'demo-superadmin', username: 'superadmin', displayName: 'Platform Owner (Super Admin)', role: 'superAdmin', studentLimit: 5, status: 'active', lastSyncAt: now, createdAt: now, updatedAt: now },
+        { uid: 'demo-tutor-a', username: 'tutora', displayName: 'Tutor A', role: 'tutor', studentLimit: 10, status: 'active', lastSyncAt: now, createdAt: now, updatedAt: now },
+        { uid: 'demo-tutor-b', username: 'tutorb', displayName: 'Tutor B', role: 'tutor', studentLimit: 10, status: 'active', lastSyncAt: now, createdAt: now, updatedAt: now },
+        { uid: 'demo-tutor-c', username: 'tutorc', displayName: 'Tutor C', role: 'tutor', studentLimit: 10, status: 'active', lastSyncAt: now, createdAt: now, updatedAt: now }
+    ];
+    for (const t of seedTutors) await db.tutors.put(t);
+
+    // Seed sample marketplace listing (separate from tutor's private paper)
+    const sampleQs = (QB['Chemistry'] && QB['Chemistry']['Paper 01 (Advanced Level)']) ? QB['Chemistry']['Paper 01 (Advanced Level)'] : [];
+    if (sampleQs.length) {
+        await db.marketplaceListings.put({
+            listingId: 'lst_demo_chem_01',
+            paperId: 'mkt_demo_chem_01',
+            versionId: 'v1_demo_chem_01',
+            versionNumber: 1,
+            sellerTutorId: 'demo-tutor-b',
+            sellerName: 'Tutor B',
+            title: '2026 A/L Chemistry Model Paper — Physical & Inorganic',
+            subject: 'Chemistry',
+            grade: 'Grade 13 (A/L)',
+            medium: 'English',
+            questionCount: sampleQs.length,
+            description: 'Full 50-question G.C.E. A/L model paper with balanced Physical, Inorganic, and Organic MCQs.',
+            priceLkr: 1500,
+            status: 'published',
+            approvedBy: 'demo-superadmin',
+            publishedAt: now,
+            previewQuestions: sampleQs.slice(0, 2).map(q => ({ q: q.q, o: q.o, cat: q.cat })),
+            snapshotQuestions: sampleQs
+        });
+    }
+    await db.platformSettings.put(await getPlatformSettings());
+}
+
+async function refreshNetworkBadges() {
+    const subs = await db.paperSubmissions.toArray().catch(() => []);
+    const pendingSubs = subs.filter(s => s.reviewStatus === 'pending').length;
+    const revBadge = document.getElementById('nav-review-badge');
+    if (revBadge) {
+        revBadge.textContent = pendingSubs;
+        revBadge.classList.toggle('hidden', pendingSubs === 0);
+    }
+
+    const purchases = await db.purchases.toArray().catch(() => []);
+    const pendingPay = purchases.filter(p => p.paymentStatus === 'awaiting_payment' || p.paymentStatus === 'proof_submitted' || p.paymentStatus === 'under_review').length;
+    const payBadge = document.getElementById('nav-payments-badge');
+    if (payBadge) {
+        payBadge.textContent = pendingPay;
+        payBadge.classList.toggle('hidden', pendingPay === 0);
+    }
+
+    const syncOps = await db.syncQueue.toArray().catch(() => []);
+    const pendingSync = syncOps.filter(o => o.status === 'pending' || o.status === 'failed').length;
+    const syncBadge = document.getElementById('nav-sync-badge');
+    if (syncBadge) {
+        syncBadge.textContent = pendingSync;
+        syncBadge.classList.toggle('hidden', pendingSync === 0);
+    }
+}
+
+async function showNetworkPage(pageId) {
+    if (!requireAdmin()) return;
+    if (pageId.startsWith('sa-') && !requireSuperAdmin()) return;
+    CURRENT_NETWORK_PAGE = pageId;
+    showScreen('network');
+
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    const navEl = document.getElementById(NETWORK_NAV_MAP[pageId]);
+    if (navEl) navEl.classList.add('active');
+    const titleEl = document.getElementById('topbar-title');
+    if (titleEl) titleEl.textContent = NETWORK_TITLES[pageId] || 'Tutor Network';
+
+    const container = document.getElementById('network-page-container');
+    if (!container) return;
+    container.innerHTML = `<div class="glass-2 p-8 text-center text-slate-400">Loading…</div>`;
+
+    if (pageId === 'paper-bank') await renderNetworkPaperBank(container);
+    else if (pageId === 'assignments') await renderNetworkAssignments(container);
+    else if (pageId === 'marketplace') await renderNetworkMarketplace(container);
+    else if (pageId === 'purchases') await renderNetworkPurchases(container);
+    else if (pageId === 'submissions') await renderNetworkSubmissions(container);
+    else if (pageId === 'sync') await renderNetworkSync(container);
+    else if (pageId === 'sa-overview') await renderSAOverview(container);
+    else if (pageId === 'sa-tutors') await renderSATutors(container);
+    else if (pageId === 'sa-review') await renderSAReviewQueue(container);
+    else if (pageId === 'sa-marketplace') await renderSAMarketplace(container);
+    else if (pageId === 'sa-payments') await renderSAPayments(container);
+    else if (pageId === 'sa-audit') await renderSAAuditAndSettings(container);
+
+    await refreshNetworkBadges();
+}
+
+/* ── Helper: Build list of Tutor's Owned Papers ── */
+async function getTutorOwnedPapers() {
+    const uid = CURRENT_USER.uid;
+    const dbPapers = await db.papers.toArray();
+    const list = [];
+    const seen = new Set();
+
+    dbPapers.forEach(p => {
+        if (!p.ownerTutorId || p.ownerTutorId === uid || isSuperAdminUser()) {
+            const key = `${p.subject}|||${p.paperName}`;
+            seen.add(key);
+            list.push({
+                paperId: p.paperId || generateStablePaperId(p.subject, p.paperName),
+                subject: p.subject,
+                title: p.paperName,
+                code: p.code || '',
+                questionCount: (p.questions || []).length,
+                questions: p.questions || [],
+                status: p.status || 'active',
+                versionId: p.currentVersionId || 'v1',
+                versionNumber: p.versionNumber || 1,
+                ownerTutorId: p.ownerTutorId || uid,
+                updatedAt: p.updatedAt || ''
+            });
+        }
+    });
+
+    // Include built-in QB papers if not yet persisted
+    Object.entries(QB).forEach(([subj, pMap]) => {
+        Object.entries(pMap).forEach(([pName, qs]) => {
+            const key = `${subj}|||${pName}`;
+            if (!seen.has(key)) {
+                list.push({
+                    paperId: generateStablePaperId(subj, pName),
+                    subject: subj,
+                    title: pName,
+                    code: '',
+                    questionCount: qs.length,
+                    questions: qs,
+                    status: 'active',
+                    versionId: 'v1',
+                    versionNumber: 1,
+                    ownerTutorId: uid,
+                    updatedAt: ''
+                });
+            }
+        });
+    });
+    return list;
+}
+
+/* ── 1. MY PAPER BANK (Owned + Purchased) ── */
+async function renderNetworkPaperBank(container) {
+    const owned = await getTutorOwnedPapers();
+    const bankRows = await db.tutorPaperBank.where('tutorUid').equals(CURRENT_USER.uid).toArray().catch(() => []);
+    const purchased = bankRows.filter(b => b.sourceType === 'purchased' && b.accessStatus === 'active');
+
+    container.innerHTML = `
+        <div class="page-header">
+            <div>
+                <div class="page-title">My Paper Bank</div>
+                <div class="page-subtitle">Your private papers and purchased marketplace copies. Submitting a paper to the marketplace never changes your private bank or student assignments.</div>
+            </div>
+            <div class="page-actions">
+                <button onclick="openPaperEditor()" class="btn btn-primary">+ Create New Paper</button>
+                <button onclick="showNetworkPage('marketplace')" class="btn btn-ghost">🛒 Browse Marketplace</button>
+            </div>
+        </div>
+
+        <div class="section-label">Owned Private Papers (${owned.length})</div>
+        <div class="resp-grid-2" style="margin-bottom:28px;">
+            ${owned.map(p => `
+                <div class="glass-2 p-4 rounded-xl flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+                            <span class="badge badge-blue">${escAttr(p.subject)}</span>
+                            <span class="badge ${p.status === 'archived' ? 'badge-amber' : 'badge-green'}">${escAttr(p.status)} · v${p.versionNumber || 1}</span>
+                        </div>
+                        <div class="text-white font-bold text-base">${escAttr(p.title)}</div>
+                        <div class="text-xs text-slate-400 mt-1">${p.questionCount} questions · ID: <span class="font-mono">${escAttr(p.paperId)}</span></div>
+                    </div>
+                    <div class="flex gap-1.5 flex-wrap pt-2 border-t border-white/5">
+                        <button onclick='openPaperEditor(${JSON.stringify(p.subject)}, ${JSON.stringify(p.title)})' class="btn btn-ghost text-xs px-2.5 py-1.5">✏️ Edit</button>
+                        <button onclick='openAssignPaperModal(${JSON.stringify(p.paperId)}, ${JSON.stringify(p.subject)}, ${JSON.stringify(p.title)}, ${JSON.stringify(p.versionId)}, ${p.versionNumber || 1})' class="btn btn-primary text-xs px-2.5 py-1.5">📤 Assign</button>
+                        <button onclick='openSubmitMarketplaceModal(${JSON.stringify(p.paperId)}, ${JSON.stringify(p.subject)}, ${JSON.stringify(p.title)}, ${JSON.stringify(p.versionId)}, ${p.versionNumber || 1})' class="btn btn-success text-xs px-2.5 py-1.5">🏪 Submit to Market</button>
+                        <button onclick='duplicateOwnedPaper(${JSON.stringify(p.subject)}, ${JSON.stringify(p.title)})' class="btn btn-ghost text-xs px-2.5 py-1.5">📋 Duplicate</button>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+
+        <div class="section-label">Purchased Marketplace Papers (${purchased.length})</div>
+        ${purchased.length ? `<div class="resp-grid-2">
+            ${purchased.map(b => `
+                <div class="glass-2 p-4 rounded-xl flex flex-col justify-between gap-3" style="border-color:rgba(16,185,129,0.28);">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+                            <span class="badge badge-green">Purchased · Non-Resellable</span>
+                            <span class="badge badge-blue">${escAttr(b.subject || 'Subject')} · v${b.versionNumber || 1}</span>
+                        </div>
+                        <div class="text-white font-bold text-base">${escAttr(b.title || b.sourcePaperId)}</div>
+                        <div class="text-xs text-slate-400 mt-1">${b.questionCount || 0} questions · Version: <span class="font-mono">${escAttr(b.sourceVersionId)}</span></div>
+                    </div>
+                    <div class="flex gap-2 flex-wrap pt-2 border-t border-white/5">
+                        <button onclick='previewPurchasedPaper(${JSON.stringify(b.bankKey)})' class="btn btn-ghost text-xs px-3 py-1.5">👁 Preview</button>
+                        <button onclick='openAssignPaperModal(${JSON.stringify(b.sourcePaperId)}, ${JSON.stringify(b.subject || "General")}, ${JSON.stringify(b.title || "Purchased Paper")}, ${JSON.stringify(b.sourceVersionId)}, ${b.versionNumber || 1})' class="btn btn-primary text-xs px-3 py-1.5">📤 Assign to My Students</button>
+                    </div>
+                </div>
+            `).join('')}
+        </div>` : `<div class="glass-2 p-6 rounded-xl text-center text-slate-400 text-sm">No purchased papers yet. Browse the Marketplace to acquire verified papers for your students.</div>`}
+    `;
+}
+
+async function duplicateOwnedPaper(subject, paperName) {
+    const qs = (QB[subject] && QB[subject][paperName]) ? JSON.parse(JSON.stringify(QB[subject][paperName])) : [];
+    if (!qs.length) return;
+    const copyName = `${paperName} (Copy ${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})})`;
+    const paperId = generateStablePaperId(subject, copyName);
+    const now = new Date().toISOString();
+    if (!QB[subject]) QB[subject] = {};
+    QB[subject][copyName] = qs;
+    const id = await db.papers.add({
+        paperId, ownerTutorId: CURRENT_USER.uid, subject, paperName: copyName, code: '',
+        questions: qs, status: 'active', currentVersionId: 'v1_' + Date.now().toString(36), versionNumber: 1,
+        visibility: 'unpublished', publishedToAll: false, allowedUids: [], createdAt: now, updatedAt: now
+    });
+    CUSTOM_PAPER_META[`${subject}|||${copyName}`] = { id, paperId, code: '', visibility: 'unpublished', publishedToAll: false, allowedUids: [] };
+    showNetworkPage('paper-bank');
+}
+
+async function previewPurchasedPaper(bankKey) {
+    const b = await db.tutorPaperBank.get(bankKey);
+    if (!b) return;
+    const qs = b.snapshotQuestions || [];
+    openNetworkModal(`
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-white font-bold text-lg">${escAttr(b.title)}</h3>
+            <button onclick="closeNetworkModal()" class="btn btn-ghost text-xs px-2 py-1">✕</button>
+        </div>
+        <div class="text-xs text-slate-400 mb-3">Purchased Copy · ${qs.length} questions · Version ${escAttr(b.sourceVersionId)}</div>
+        <div style="max-height:55vh;overflow-y:auto;" class="space-y-3">
+            ${qs.slice(0, 15).map((q, i) => `
+                <div class="glass p-3 rounded-lg text-xs">
+                    <div class="font-bold text-white mb-1">${i + 1}. ${escAttr(q.q)}</div>
+                    <div class="text-slate-400">${(q.o || []).map((opt, oi) => `(${oi + 1}) ${escAttr(opt)}`).join(' · ')}</div>
+                </div>
+            `).join('')}
+            ${qs.length > 15 ? `<div class="text-xs text-slate-400 text-center">Showing first 15 of ${qs.length} questions.</div>` : ''}
+        </div>
+    `, 640);
+}
+
+/* ── Assign Paper to Owned Students ── */
+async function openAssignPaperModal(paperId, subject, title, versionId, versionNumber) {
+    await loadStudents();
+    const students = getOwnedStudentsList().filter(s => s.active !== false);
+    openNetworkModal(`
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-white font-bold text-lg">Assign Paper to Students</h3>
+            <button onclick="closeNetworkModal()" class="btn btn-ghost text-xs px-2 py-1">✕</button>
+        </div>
+        <div class="text-xs text-indigo-300 font-semibold mb-3">${escAttr(title)} (${escAttr(subject)} · v${versionNumber})</div>
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Optional Due Date</label>
+                <input id="assign-due-date" type="date" class="inp">
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Select Your Students (${students.length} active)</label>
+                <div style="max-height:220px;overflow-y:auto;" class="space-y-1.5 glass p-2.5 rounded-lg">
+                    ${students.length ? students.map(s => `
+                        <label class="flex items-center gap-2 p-1.5 rounded hover:bg-white/5 cursor-pointer text-xs">
+                            <input type="checkbox" class="assign-stu-cb w-4 h-4 accent-indigo-500" value="${escAttr(s.uid || ('local-' + s.id))}" data-name="${escAttr(s.name)}">
+                            <span class="text-white font-semibold">${escAttr(s.name)}</span>
+                            <span class="text-slate-400 font-mono">(${escAttr(s.indexNum)})</span>
+                        </label>
+                    `).join('') : `<div class="text-xs text-slate-400 p-2">No active students found. Add students first under My Students.</div>`}
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick='confirmPaperAssignments(${JSON.stringify(paperId)}, ${JSON.stringify(subject)}, ${JSON.stringify(title)}, ${JSON.stringify(versionId)}, ${versionNumber})' class="btn btn-primary flex-1">📤 Create Assignments</button>
+                <button onclick="closeNetworkModal()" class="btn btn-ghost">Cancel</button>
+            </div>
+        </div>
+    `);
+}
+
+async function confirmPaperAssignments(paperId, subject, title, versionId, versionNumber) {
+    const cbs = Array.from(document.querySelectorAll('.assign-stu-cb:checked'));
+    if (!cbs.length) { alert('Select at least one student.'); return; }
+    const dueRaw = document.getElementById('assign-due-date')?.value || '';
+    const dueAt = dueRaw ? new Date(dueRaw + 'T23:59:59').toISOString() : '';
+    const now = new Date().toISOString();
+
+    for (const cb of cbs) {
+        const studentId = cb.value;
+        const studentName = cb.getAttribute('data-name') || studentId;
+        const assignmentId = `${CURRENT_USER.uid}_${studentId}_${paperId}`;
+        const rec = {
+            assignmentId,
+            tutorId: CURRENT_USER.uid,
+            studentId,
+            studentName,
+            paperId,
+            subject,
+            paperTitle: title,
+            versionId: versionId || 'v1',
+            versionNumber: versionNumber || 1,
+            assignedAt: now,
+            dueAt,
+            status: 'assigned'
+        };
+        await db.paperAssignments.put(rec);
+        if (isFirebaseActiveSession()) {
+            try {
+                await fbDb().collection('paperAssignments').doc(assignmentId).set(rec, { merge: true });
+                if (!studentId.startsWith('local-')) {
+                    await fbDb().collection('users').doc(studentId).collection('paperAccess').doc(paperId).set({
+                        paperId, assignedAt: now, assignedBy: CURRENT_USER.uid, active: true
+                    }, { merge: true });
+                }
+            } catch (e) {
+                await enqueueSyncOperation('createAssignment', rec);
+            }
+        }
+    }
+    closeNetworkModal();
+    alert(`Assigned "${title}" to ${cbs.length} student(s).`);
+    if (CURRENT_NETWORK_PAGE === 'assignments') showNetworkPage('assignments');
+}
+
+/* ── 2. ASSIGNMENTS PAGE ── */
+async function renderNetworkAssignments(container) {
+    const all = await db.paperAssignments.toArray().catch(() => []);
+    const mine = isSuperAdminUser() ? all : all.filter(a => a.tutorId === CURRENT_USER.uid);
+    container.innerHTML = `
+        <div class="page-header">
+            <div>
+                <div class="page-title">Student Assignments</div>
+                <div class="page-subtitle">Papers assigned to your students with exact paper version tracking.</div>
+            </div>
+            <div class="page-actions">
+                <button onclick="showNetworkPage('paper-bank')" class="btn btn-primary">+ Assign from Paper Bank</button>
+            </div>
+        </div>
+        ${mine.length ? `<div class="glass-2 rounded-xl p-4 table-scroll">
+            <table class="data-table">
+                <thead><tr><th>Student</th><th>Paper</th><th>Version</th><th>Assigned</th><th>Due</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    ${mine.map(a => `
+                        <tr>
+                            <td class="text-white font-semibold">${escAttr(a.studentName || a.studentId)}</td>
+                            <td>${escAttr(a.paperTitle || a.paperId)} <span class="text-xs text-slate-500">(${escAttr(a.subject || '')})</span></td>
+                            <td class="font-mono text-xs">v${a.versionNumber || 1}</td>
+                            <td class="text-xs">${new Date(a.assignedAt).toLocaleDateString()}</td>
+                            <td class="text-xs">${a.dueAt ? new Date(a.dueAt).toLocaleDateString() : '—'}</td>
+                            <td><span class="badge ${a.status === 'cancelled' ? 'badge-red' : 'badge-green'}">${escAttr(a.status)}</span></td>
+                            <td><button onclick='cancelPaperAssignment(${JSON.stringify(a.assignmentId)})' class="btn btn-ghost text-xs px-2 py-1">Cancel</button></td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>` : `<div class="glass-2 p-8 rounded-xl text-center text-slate-400">No assignments yet. Go to My Paper Bank and click "Assign" on any owned or purchased paper.</div>`}
+    `;
+}
+
+async function cancelPaperAssignment(assignmentId) {
+    const a = await db.paperAssignments.get(assignmentId);
+    if (!a) return;
+    await db.paperAssignments.update(assignmentId, { status: 'cancelled' });
+    if (isFirebaseActiveSession()) {
+        try { await fbDb().collection('paperAssignments').doc(assignmentId).update({ status: 'cancelled' }); } catch (_) {}
+    }
+    showNetworkPage('assignments');
+}
+
+/* ── Submit Paper to Marketplace ── */
+async function openSubmitMarketplaceModal(paperId, subject, title, versionId, versionNumber) {
+    const settings = await getPlatformSettings();
+    openNetworkModal(`
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-white font-bold text-lg">Submit Paper to Marketplace</h3>
+            <button onclick="closeNetworkModal()" class="btn btn-ghost text-xs px-2 py-1">✕</button>
+        </div>
+        <div class="text-xs text-slate-400 mb-3">Submitting <strong>${escAttr(title)}</strong> (v${versionNumber}) for Super Admin review. Your private paper and student assignments remain untouched.</div>
+        <div class="space-y-3">
+            <div class="resp-grid-2">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Grade / Class</label>
+                    <input id="sub-grade" type="text" class="inp" value="Grade 13 (A/L)">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Medium</label>
+                    <select id="sub-medium" class="inp">
+                        <option value="English">English</option>
+                        <option value="Sinhala">Sinhala</option>
+                        <option value="Tamil">Tamil</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Suggested Price (${escAttr(settings.currency)})</label>
+                <input id="sub-price" type="number" min="0" step="50" class="inp" value="1500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Marketplace Description</label>
+                <textarea id="sub-desc" class="inp" rows="3" placeholder="Describe topics covered, difficulty, and target exam…"></textarea>
+            </div>
+            <label class="flex items-start gap-2 text-xs text-slate-300 cursor-pointer">
+                <input id="sub-confirm" type="checkbox" class="mt-0.5 w-4 h-4 accent-indigo-500">
+                <span>I confirm I created this paper or have permission to distribute it, and accept the platform marketplace rules.</span>
+            </label>
+            <div class="flex gap-2 pt-2">
+                <button onclick='confirmMarketplaceSubmission(${JSON.stringify(paperId)}, ${JSON.stringify(subject)}, ${JSON.stringify(title)}, ${JSON.stringify(versionId)}, ${versionNumber})' class="btn btn-success flex-1">🚀 Submit for Review</button>
+                <button onclick="closeNetworkModal()" class="btn btn-ghost">Cancel</button>
+            </div>
+        </div>
+    `);
+}
+
+async function confirmMarketplaceSubmission(paperId, subject, title, versionId, versionNumber) {
+    if (!document.getElementById('sub-confirm')?.checked) {
+        alert('Please confirm authorship / distribution permission.');
+        return;
+    }
+    const grade = document.getElementById('sub-grade').value.trim() || 'Grade 13 (A/L)';
+    const medium = document.getElementById('sub-medium').value || 'English';
+    const suggestedPriceLkr = Math.max(0, parseInt(document.getElementById('sub-price').value || '0', 10));
+    const description = document.getElementById('sub-desc').value.trim();
+    const qs = (QB[subject] && QB[subject][title]) ? JSON.parse(JSON.stringify(QB[subject][title])) : [];
+    const now = new Date().toISOString();
+    const submissionId = newOpId('sub');
+
+    const sub = {
+        submissionId,
+        paperId,
+        versionId: versionId || 'v1',
+        versionNumber: versionNumber || 1,
+        ownerTutorId: CURRENT_USER.uid,
+        ownerName: CURRENT_USER.displayName,
+        title,
+        subject,
+        grade,
+        medium,
+        questionCount: qs.length,
+        description,
+        suggestedPriceLkr,
+        reviewStatus: 'pending',
+        submittedAt: now,
+        reviewedBy: '',
+        reviewedAt: '',
+        reviewNote: '',
+        snapshotQuestions: qs
+    };
+    await db.paperSubmissions.put(sub);
+    if (isFirebaseActiveSession()) {
+        try { await fbDb().collection('paperSubmissions').doc(submissionId).set(sub); }
+        catch (_) { await enqueueSyncOperation('submitPaper', sub); }
+    }
+    closeNetworkModal();
+    alert('Submitted for Super Admin review!');
+    showNetworkPage('submissions');
+}
+
+/* ── 3. BROWSE MARKETPLACE ── */
+async function renderNetworkMarketplace(container) {
+    if (isFirebaseActiveSession() && navigator.onLine) {
+        try {
+            const snap = await fbDb().collection('marketplaceListings').where('status', '==', 'published').get();
+            for (const d of snap.docs) await db.marketplaceListings.put(Object.assign({ listingId: d.id }, d.data()));
+        } catch (_) {}
+    }
+    const listings = (await db.marketplaceListings.toArray().catch(() => [])).filter(l => l.status === 'published');
+    const myBank = await db.tutorPaperBank.where('tutorUid').equals(CURRENT_USER.uid).toArray().catch(() => []);
+    const ownedSet = new Set(myBank.filter(b => b.accessStatus === 'active').map(b => b.sourcePaperId));
+
+    container.innerHTML = `
+        <div class="page-header">
+            <div>
+                <div class="page-title">Paper Marketplace</div>
+                <div class="page-subtitle">Admin-reviewed papers from network tutors. Previews exclude answer keys; verified purchases grant permanent access to that version.</div>
+            </div>
+        </div>
+        ${listings.length ? `<div class="resp-grid-2">
+            ${listings.map(l => {
+                const isSeller = l.sellerTutorId === CURRENT_USER.uid;
+                const alreadyOwned = ownedSet.has(l.paperId);
+                return `
+                <div class="glass-2 p-5 rounded-xl flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+                            <span class="badge badge-blue">${escAttr(l.subject)} · ${escAttr(l.grade || 'A/L')}</span>
+                            <span class="text-emerald-400 font-black text-base">LKR ${Number(l.priceLkr || 0).toLocaleString()}</span>
+                        </div>
+                        <div class="text-white font-bold text-base">${escAttr(l.title)}</div>
+                        <div class="text-xs text-slate-400 mt-1">By ${escAttr(l.sellerName || l.sellerTutorId)} · ${escAttr(l.medium || 'English')} · ${l.questionCount || 0} Qs · v${l.versionNumber || 1}</div>
+                        ${l.description ? `<p class="text-xs text-slate-300 mt-2 leading-relaxed">${escAttr(l.description)}</p>` : ''}
+                    </div>
+                    <div class="flex gap-2 flex-wrap pt-2 border-t border-white/5">
+                        <button onclick='previewMarketplaceListing(${JSON.stringify(l.listingId)})' class="btn btn-ghost text-xs px-3 py-1.5">👁 Limited Preview</button>
+                        ${isSeller ? `<span class="badge badge-amber">Your Listing</span>` : (alreadyOwned ? `<span class="badge badge-green">✓ Purchased</span>` : `<button onclick='requestMarketplacePurchase(${JSON.stringify(l.listingId)})' class="btn btn-primary text-xs px-3 py-1.5">🛒 Request Purchase</button>`)}
+                    </div>
+                </div>`;
+            }).join('')}
+        </div>` : `<div class="glass-2 p-8 rounded-xl text-center text-slate-400">No published marketplace listings yet.</div>`}
+    `;
+}
+
+async function previewMarketplaceListing(listingId) {
+    const l = await db.marketplaceListings.get(listingId);
+    if (!l) return;
+    const prev = l.previewQuestions || (l.snapshotQuestions || []).slice(0, 2);
+    openNetworkModal(`
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-white font-bold text-lg">Limited Preview</h3>
+            <button onclick="closeNetworkModal()" class="btn btn-ghost text-xs px-2 py-1">✕</button>
+        </div>
+        <div class="text-xs text-slate-400 mb-3">${escAttr(l.title)} · Showing ${prev.length} sample question(s) without answer keys.</div>
+        <div class="space-y-3">
+            ${prev.map((q, i) => `
+                <div class="glass p-3 rounded-lg text-xs">
+                    <div class="font-bold text-white mb-1">${i + 1}. ${escAttr(q.q)}</div>
+                    <div class="text-slate-400">${(q.o || []).map((o, oi) => `(${oi + 1}) ${escAttr(o)}`).join(' · ')}</div>
+                </div>
+            `).join('')}
+        </div>
+    `);
+}
+
+async function requestMarketplacePurchase(listingId) {
+    const l = await db.marketplaceListings.get(listingId);
+    if (!l) return;
+    const settings = await getPlatformSettings();
+    const purchaseId = newOpId('pur');
+    const now = new Date().toISOString();
+    const purchase = {
+        purchaseId,
+        buyerTutorId: CURRENT_USER.uid,
+        buyerName: CURRENT_USER.displayName,
+        sellerTutorId: l.sellerTutorId,
+        sellerName: l.sellerName || l.sellerTutorId,
+        listingId: l.listingId,
+        paperId: l.paperId,
+        paperTitle: l.title,
+        subject: l.subject,
+        versionId: l.versionId,
+        versionNumber: l.versionNumber || 1,
+        amountLkr: Number(l.priceLkr || 0),
+        paymentStatus: 'awaiting_payment',
+        paymentReference: '',
+        reviewedBy: '',
+        reviewedAt: '',
+        createdAt: now
+    };
+    await db.purchases.put(purchase);
+    if (isFirebaseActiveSession()) {
+        try { await fbDb().collection('purchases').doc(purchaseId).set(purchase); }
+        catch (_) { await enqueueSyncOperation('requestPurchase', purchase); }
+    }
+
+    openNetworkModal(`
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-white font-bold text-lg">Payment Instructions</h3>
+            <button onclick="closeNetworkModal(); showNetworkPage('purchases');" class="btn btn-ghost text-xs px-2 py-1">✕</button>
+        </div>
+        <div class="glass p-3 rounded-lg text-xs text-amber-200 mb-3" style="border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.08);">
+            ${escAttr(settings.paymentInstructions)}
+        </div>
+        <div class="text-xs text-slate-300 mb-3">Amount Due: <strong class="text-emerald-400">LKR ${Number(l.priceLkr || 0).toLocaleString()}</strong> · Purchase ID: <span class="font-mono">${escAttr(purchaseId)}</span></div>
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Payment Reference / Receipt Note</label>
+                <input id="pur-ref-inp" type="text" class="inp" placeholder="e.g. TXN-984321 · Bank Slip">
+            </div>
+            <div class="flex gap-2">
+                <button onclick='submitPurchaseProof(${JSON.stringify(purchaseId)})' class="btn btn-primary flex-1">Submit Payment Proof</button>
+                <button onclick="closeNetworkModal(); showNetworkPage('purchases');" class="btn btn-ghost">Pay Later</button>
+            </div>
+        </div>
+    `);
+}
+
+async function submitPurchaseProof(purchaseId) {
+    const ref = document.getElementById('pur-ref-inp')?.value.trim();
+    if (!ref) { alert('Enter your payment reference.'); return; }
+    await db.purchases.update(purchaseId, { paymentStatus: 'proof_submitted', paymentReference: ref });
+    if (isFirebaseActiveSession()) {
+        try { await fbDb().collection('purchases').doc(purchaseId).update({ paymentStatus: 'proof_submitted', paymentReference: ref }); } catch (_) {}
+    }
+    closeNetworkModal();
+    alert('Payment proof submitted! Super Admin will verify and unlock your paper.');
+    showNetworkPage('purchases');
+}
+
+/* ── 4. MY PURCHASES & MY SUBMISSIONS & SYNC ── */
+async function renderNetworkPurchases(container) {
+    const rows = (await db.purchases.toArray().catch(() => [])).filter(p => p.buyerTutorId === CURRENT_USER.uid);
+    container.innerHTML = `
+        <div class="page-header">
+            <div>
+                <div class="page-title">My Purchases</div>
+                <div class="page-subtitle">Track payment verification and access unlocked marketplace papers.</div>
+            </div>
+            <button onclick="showNetworkPage('marketplace')" class="btn btn-primary">Browse Marketplace</button>
+        </div>
+        ${rows.length ? `<div class="space-y-3">
+            ${rows.map(p => `
+                <div class="glass-2 p-4 rounded-xl flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <div class="text-white font-bold">${escAttr(p.paperTitle)}</div>
+                        <div class="text-xs text-slate-400">LKR ${Number(p.amountLkr || 0).toLocaleString()} · Ref: ${escAttr(p.paymentReference || 'Not submitted')} · ${new Date(p.createdAt).toLocaleDateString()}</div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="badge ${p.paymentStatus === 'paid' ? 'badge-green' : (p.paymentStatus === 'rejected' || p.paymentStatus === 'refunded' ? 'badge-red' : 'badge-amber')}">${escAttr(p.paymentStatus)}</span>
+                        ${p.paymentStatus === 'awaiting_payment' ? `<button onclick='openSubmitProofModal(${JSON.stringify(p.purchaseId)})' class="btn btn-primary text-xs px-3 py-1">Submit Proof</button>` : ''}
+                        ${p.paymentStatus === 'paid' ? `<button onclick="showNetworkPage('paper-bank')" class="btn btn-success text-xs px-3 py-1">Open in Paper Bank</button>` : ''}
+                    </div>
+                </div>
+            `).join('')}
+        </div>` : `<div class="glass-2 p-8 rounded-xl text-center text-slate-400">No purchase requests yet.</div>`}
+    `;
+}
+
+function openSubmitProofModal(purchaseId) {
+    openNetworkModal(`
+        <h3 class="text-white font-bold text-lg mb-3">Submit Payment Reference</h3>
+        <input id="pur-ref-inp" type="text" class="inp mb-3" placeholder="e.g. TXN-984321">
+        <div class="flex gap-2">
+            <button onclick='submitPurchaseProof(${JSON.stringify(purchaseId)})' class="btn btn-primary flex-1">Submit</button>
+            <button onclick="closeNetworkModal()" class="btn btn-ghost">Cancel</button>
+        </div>
+    `);
+}
+
+async function renderNetworkSubmissions(container) {
+    const rows = (await db.paperSubmissions.toArray().catch(() => [])).filter(s => s.ownerTutorId === CURRENT_USER.uid);
+    container.innerHTML = `
+        <div class="page-header">
+            <div>
+                <div class="page-title">My Marketplace Submissions</div>
+                <div class="page-subtitle">Status of papers you submitted for Super Admin review.</div>
+            </div>
+            <button onclick="showNetworkPage('paper-bank')" class="btn btn-primary">Submit from Paper Bank</button>
+        </div>
+        ${rows.length ? `<div class="space-y-3">
+            ${rows.map(s => `
+                <div class="glass-2 p-4 rounded-xl flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <div class="text-white font-bold">${escAttr(s.title)} <span class="text-xs text-slate-400">(v${s.versionNumber || 1})</span></div>
+                        <div class="text-xs text-slate-400">${escAttr(s.subject)} · Suggested: LKR ${Number(s.suggestedPriceLkr || 0).toLocaleString()} · ${new Date(s.submittedAt).toLocaleDateString()}</div>
+                        ${s.reviewNote ? `<div class="text-xs text-amber-300 mt-1">Admin Note: ${escAttr(s.reviewNote)}</div>` : ''}
+                    </div>
+                    <span class="badge ${s.reviewStatus === 'approved' || s.reviewStatus === 'published' ? 'badge-green' : (s.reviewStatus === 'rejected' ? 'badge-red' : 'badge-amber')}">${escAttr(s.reviewStatus)}</span>
+                </div>
+            `).join('')}
+        </div>` : `<div class="glass-2 p-8 rounded-xl text-center text-slate-400">No submissions yet. Submit any paper from My Paper Bank.</div>`}
+    `;
+}
+
+async function renderNetworkSync(container) {
+    const ops = await db.syncQueue.toArray().catch(() => []);
+    const lastSync = localStorage.getItem('MCQ_NET_LAST_SYNC_' + CURRENT_USER.uid);
+    container.innerHTML = `
+        <div class="page-header">
+            <div>
+                <div class="page-title">Synchronization</div>
+                <div class="page-subtitle">Offline queue &amp; cloud sync status. Last synced: ${lastSync ? new Date(lastSync).toLocaleString() : 'Never'}</div>
+            </div>
+            <button onclick="runNetworkSyncNow()" class="btn btn-primary">↻ Sync Now</button>
+        </div>
+        <div class="glass-2 p-4 rounded-xl">
+            <div class="text-xs font-bold uppercase text-slate-400 mb-3">Sync Queue (${ops.length})</div>
+            ${ops.length ? ops.map(o => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg glass mb-2 text-xs">
+                    <div>
+                        <div class="font-bold text-white">${escAttr(o.operationType)}</div>
+                        <div class="text-slate-400 font-mono">${escAttr(o.operationId)} · ${new Date(o.createdAt).toLocaleString()}</div>
+                    </div>
+                    <span class="badge ${o.status === 'synced' ? 'badge-green' : (o.status === 'failed' ? 'badge-red' : 'badge-amber')}">${escAttr(o.status)}</span>
+                </div>
+            `).join('') : `<div class="text-sm text-emerald-400">✓ No pending sync operations.</div>`}
+        </div>
+    `;
+}
+
+async function runNetworkSyncNow() {
+    localStorage.setItem('MCQ_NET_LAST_SYNC_' + CURRENT_USER.uid, new Date().toISOString());
+    if (isFirebaseActiveSession()) await syncAdminCloudData(false);
+    await db.tutors.update(CURRENT_USER.uid, { lastSyncAt: new Date().toISOString() }).catch(() => {});
+    showNetworkPage('sync');
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   SUPER ADMIN PAGES
+════════════════════════════════════════════════════════════════════ */
+
+async function renderSAOverview(container) {
+    const tutors = await db.tutors.toArray();
+    const students = await db.students.toArray();
+    const subs = await db.paperSubmissions.toArray();
+    const listings = await db.marketplaceListings.toArray();
+    const purchases = await db.purchases.toArray();
+
+    const totalLimit = tutors.reduce((s, t) => s + (Number(t.studentLimit) || 0), 0);
+    const activeStudents = students.filter(s => s.active !== false).length;
+
+    container.innerHTML = `
+        <div class="page-header">
+            <div>
+                <div class="page-title">Platform Overview</div>
+                <div class="page-subtitle">Super Admin network capacity, marketplace activity, and sync summary.</div>
+            </div>
+        </div>
+        <div class="resp-grid-4" style="margin-bottom:20px;">
+            <div class="stat-tile"><div class="stat-value text-indigo-400">${tutors.filter(t => t.status === 'active').length}</div><div class="stat-label">Active Tutors</div></div>
+            <div class="stat-tile"><div class="stat-value text-emerald-400">${activeStudents} / ${totalLimit}</div><div class="stat-label">Students / Capacity</div></div>
+            <div class="stat-tile"><div class="stat-value text-amber-400">${subs.filter(s => s.reviewStatus === 'pending').length}</div><div class="stat-label">Pending Reviews</div></div>
+            <div class="stat-tile"><div class="stat-value text-sky-400">${listings.filter(l => l.status === 'published').length}</div><div class="stat-label">Published Listings</div></div>
+        </div>
+        <div class="glass-2 rounded-xl p-4 table-scroll">
+            <div class="text-xs font-bold uppercase text-slate-400 mb-3">Tutor Capacity &amp; Sync</div>
+            <table class="data-table">
+                <thead><tr><th>Tutor</th><th>Role</th><th>Status</th><th>Limit</th><th>Active</th><th>Available</th><th>Last Sync</th></tr></thead>
+                <tbody>
+                    ${tutors.map(t => {
+                        const cnt = students.filter(s => s.active !== false && s.tutorId === t.uid).length;
+                        const lim = Number(t.studentLimit) || 0;
+                        return `<tr>
+                            <td class="text-white font-semibold">${escAttr(t.displayName)}</td>
+                            <td class="text-xs">${escAttr(t.role)}</td>
+                            <td><span class="badge ${t.status === 'active' ? 'badge-green' : 'badge-red'}">${escAttr(t.status)}</span></td>
+                            <td>${lim}</td>
+                            <td>${cnt}</td>
+                            <td class="${cnt > lim ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold'}">${Math.max(0, lim - cnt)}</td>
+                            <td class="text-xs">${t.lastSyncAt ? new Date(t.lastSyncAt).toLocaleString() : '—'}</td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+async function renderSATutors(container) {
+    if (isFirebaseActiveSession()) {
+        try {
+            const snap = await fbDb().collection('tutors').get();
+            for (const d of snap.docs) await db.tutors.put(Object.assign({ uid: d.id }, d.data()));
+        } catch (_) {}
+    }
+    const tutors = await db.tutors.toArray();
+    const students = await db.students.toArray();
+    container.innerHTML = `
+        <div class="page-header">
+            <div>
+                <div class="page-title">Tutor Management</div>
+                <div class="page-subtitle">Add tutors, configure student limits (initial max 35 across 4 accounts), and manage account status.</div>
+            </div>
+            <button onclick="openAddTutorModal()" class="btn btn-primary">+ Add / Invite Tutor</button>
+        </div>
+        <div class="glass-2 rounded-xl p-4 table-scroll">
+            <table class="data-table">
+                <thead><tr><th>Tutor</th><th>Username</th><th>Status</th><th>Student Limit</th><th>Active</th><th>Actions</th></tr></thead>
+                <tbody>
+                    ${tutors.map(t => {
+                        const activeCnt = students.filter(s => s.active !== false && s.tutorId === t.uid).length;
+                        return `<tr>
+                            <td class="text-white font-semibold">${escAttr(t.displayName)}</td>
+                            <td class="font-mono text-xs">${escAttr(t.username || '—')}</td>
+                            <td><span class="badge ${t.status === 'active' ? 'badge-green' : 'badge-red'}">${escAttr(t.status)}</span></td>
+                            <td><strong>${t.studentLimit}</strong></td>
+                            <td>${activeCnt}${activeCnt > t.studentLimit ? ' <span class="text-rose-400 text-xs">(Over limit)</span>' : ''}</td>
+                            <td class="flex gap-1.5 flex-wrap">
+                                <button onclick='editTutorLimit(${JSON.stringify(t.uid)}, ${t.studentLimit})' class="btn btn-ghost text-xs px-2.5 py-1">⚙ Limit</button>
+                                ${t.uid !== CURRENT_USER.uid ? `<button onclick='toggleTutorStatus(${JSON.stringify(t.uid)})' class="btn btn-ghost text-xs px-2.5 py-1">${t.status === 'active' ? '⏸ Suspend' : '▶ Reactivate'}</button>` : ''}
+                            </td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+function openAddTutorModal() {
+    openNetworkModal(`
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-white font-bold text-lg">Add / Invite Tutor</h3>
+            <button onclick="closeNetworkModal()" class="btn btn-ghost text-xs px-2 py-1">✕</button>
+        </div>
+        <div class="space-y-3">
+            <div><label class="block text-xs font-bold uppercase text-slate-400 mb-1">Display Name</label><input id="nt-name" type="text" class="inp" placeholder="e.g. Tutor D"></div>
+            <div class="resp-grid-2">
+                <div><label class="block text-xs font-bold uppercase text-slate-400 mb-1">Username</label><input id="nt-username" type="text" class="inp" placeholder="tutord"></div>
+                <div><label class="block text-xs font-bold uppercase text-slate-400 mb-1">Student Limit</label><input id="nt-limit" type="number" min="1" class="inp" value="10"></div>
+            </div>
+            <div><label class="block text-xs font-bold uppercase text-slate-400 mb-1">Initial Password (min 6 chars)</label><input id="nt-pw" type="text" class="inp" placeholder="Temporary password"></div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="saveNewTutor()" class="btn btn-primary flex-1">Create Tutor Account</button>
+                <button onclick="closeNetworkModal()" class="btn btn-ghost">Cancel</button>
+            </div>
+        </div>
+    `);
+}
+
+async function saveNewTutor() {
+    if (!requireSuperAdmin()) return;
+    const displayName = document.getElementById('nt-name').value.trim();
+    const username = document.getElementById('nt-username').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    const studentLimit = Math.max(1, parseInt(document.getElementById('nt-limit').value || '10', 10));
+    const pw = document.getElementById('nt-pw').value;
+    if (!displayName || !username) { alert('Enter display name and username.'); return; }
+    if (isFirebaseActiveSession() && (!pw || pw.length < 6)) { alert('Password must be at least 6 characters.'); return; }
+
+    const now = new Date().toISOString();
+    let uid = 'demo-tutor-' + username;
+    if (isFirebaseActiveSession()) {
+        uid = await provisionStudentAuthAccount(username, pw);
+        await fbDb().collection('users').doc(uid).set({ username, displayName, role: 'tutor', active: true, studentLimit, createdAt: now, updatedAt: now });
+        await fbDb().collection('tutors').doc(uid).set({ username, displayName, role: 'tutor', studentLimit, status: 'active', createdAt: now, updatedAt: now });
+    }
+    await db.tutors.put({ uid, username, displayName, role: 'tutor', studentLimit, status: 'active', lastSyncAt: '', createdAt: now, updatedAt: now });
+    await recordAuditLog('create_tutor', 'tutor', uid, `Limit ${studentLimit}`);
+    closeNetworkModal();
+    showNetworkPage('sa-tutors');
+}
+
+async function editTutorLimit(uid, currentLimit) {
+    const val = prompt('Enter new student limit for this tutor:', String(currentLimit));
+    if (val === null) return;
+    const newLimit = Math.max(0, parseInt(val, 10));
+    if (isNaN(newLimit)) return;
+    const now = new Date().toISOString();
+    await db.tutors.update(uid, { studentLimit: newLimit, updatedAt: now });
+    if (isFirebaseActiveSession()) {
+        try {
+            await fbDb().collection('tutors').doc(uid).update({ studentLimit: newLimit, updatedAt: now });
+            await fbDb().collection('users').doc(uid).update({ studentLimit: newLimit, updatedAt: now });
+        } catch (_) {}
+    }
+    await recordAuditLog('update_tutor_limit', 'tutor', uid, `Limit changed to ${newLimit}`);
+    showNetworkPage('sa-tutors');
+}
+
+async function toggleTutorStatus(uid) {
+    const t = await db.tutors.get(uid);
+    if (!t) return;
+    const nextStatus = t.status === 'active' ? 'suspended' : 'active';
+    const nextActive = nextStatus === 'active';
+    const now = new Date().toISOString();
+    await db.tutors.update(uid, { status: nextStatus, updatedAt: now });
+    if (isFirebaseActiveSession()) {
+        try {
+            await fbDb().collection('tutors').doc(uid).update({ status: nextStatus, updatedAt: now });
+            await fbDb().collection('users').doc(uid).update({ active: nextActive, updatedAt: now });
+        } catch (_) {}
+    }
+    await recordAuditLog('toggle_tutor_status', 'tutor', uid, nextStatus);
+    showNetworkPage('sa-tutors');
+}
+
+async function renderSAReviewQueue(container) {
+    const subs = await db.paperSubmissions.toArray();
+    container.innerHTML = `
+        <div class="page-header">
+            <div>
+                <div class="page-title">Paper Review Queue</div>
+                <div class="page-subtitle">Review tutor submissions before publishing them to the Marketplace.</div>
+            </div>
+        </div>
+        ${subs.length ? `<div class="space-y-3">
+            ${subs.map(s => `
+                <div class="glass-2 p-4 rounded-xl flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <div class="text-white font-bold">${escAttr(s.title)} <span class="text-xs text-slate-400">(v${s.versionNumber || 1})</span></div>
+                        <div class="text-xs text-slate-400">By ${escAttr(s.ownerName || s.ownerTutorId)} · ${escAttr(s.subject)} · Suggested LKR ${Number(s.suggestedPriceLkr || 0).toLocaleString()}</div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="badge ${s.reviewStatus === 'approved' ? 'badge-green' : (s.reviewStatus === 'rejected' ? 'badge-red' : 'badge-amber')}">${escAttr(s.reviewStatus)}</span>
+                        ${s.reviewStatus === 'pending' || s.reviewStatus === 'changes_requested' ? `
+                            <button onclick='approveAndPublishSubmission(${JSON.stringify(s.submissionId)})' class="btn btn-success text-xs px-3 py-1">✓ Approve &amp; Publish</button>
+                            <button onclick='reviewSubmissionAction(${JSON.stringify(s.submissionId)}, "changes_requested")' class="btn btn-ghost text-xs px-3 py-1">✎ Request Changes</button>
+                            <button onclick='reviewSubmissionAction(${JSON.stringify(s.submissionId)}, "rejected")' class="btn btn-danger text-xs px-3 py-1">✕ Reject</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('')}
+        </div>` : `<div class="glass-2 p-8 rounded-xl text-center text-slate-400">No submissions in the review queue.</div>`}
+    `;
+}
+
+async function approveAndPublishSubmission(submissionId) {
+    if (!requireSuperAdmin()) return;
+    const s = await db.paperSubmissions.get(submissionId);
+    if (!s) return;
+    const priceInput = prompt('Confirm marketplace price (LKR):', String(s.suggestedPriceLkr || 1500));
+    if (priceInput === null) return;
+    const priceLkr = Math.max(0, parseInt(priceInput, 10) || 0);
+    const now = new Date().toISOString();
+
+    await db.paperSubmissions.update(submissionId, { reviewStatus: 'approved', reviewedBy: CURRENT_USER.uid, reviewedAt: now });
+    const listingId = 'lst_' + s.paperId + '_' + s.versionId;
+    const listing = {
+        listingId,
+        paperId: s.paperId,
+        versionId: s.versionId,
+        versionNumber: s.versionNumber || 1,
+        sellerTutorId: s.ownerTutorId,
+        sellerName: s.ownerName || s.ownerTutorId,
+        title: s.title,
+        subject: s.subject,
+        grade: s.grade,
+        medium: s.medium,
+        questionCount: s.questionCount,
+        description: s.description,
+        priceLkr,
+        status: 'published',
+        approvedBy: CURRENT_USER.uid,
+        publishedAt: now,
+        previewQuestions: (s.snapshotQuestions || []).slice(0, 2).map(q => ({ q: q.q, o: q.o, cat: q.cat })),
+        snapshotQuestions: s.snapshotQuestions || []
+    };
+    await db.marketplaceListings.put(listing);
+    if (isFirebaseActiveSession()) {
+        try {
+            await fbDb().collection('paperSubmissions').doc(submissionId).update({ reviewStatus: 'approved', reviewedBy: CURRENT_USER.uid, reviewedAt: now });
+            await fbDb().collection('marketplaceListings').doc(listingId).set(listing);
+        } catch (_) {}
+    }
+    await recordAuditLog('approve_submission', 'marketplaceListing', listingId, `Price LKR ${priceLkr}`);
+    showNetworkPage('sa-review');
+}
+
+async function reviewSubmissionAction(submissionId, status) {
+    if (!requireSuperAdmin()) return;
+    const note = prompt(`Enter reason/note for "${status}":`, '');
+    if (note === null) return;
+    const now = new Date().toISOString();
+    await db.paperSubmissions.update(submissionId, { reviewStatus: status, reviewNote: note, reviewedBy: CURRENT_USER.uid, reviewedAt: now });
+    if (isFirebaseActiveSession()) {
+        try { await fbDb().collection('paperSubmissions').doc(submissionId).update({ reviewStatus: status, reviewNote: note, reviewedBy: CURRENT_USER.uid, reviewedAt: now }); } catch (_) {}
+    }
+    await recordAuditLog('review_submission_' + status, 'paperSubmission', submissionId, note);
+    showNetworkPage('sa-review');
+}
+
+async function renderSAMarketplace(container) {
+    const listings = await db.marketplaceListings.toArray();
+    container.innerHTML = `
+        <div class="page-header">
+            <div><div class="page-title">Marketplace Management</div><div class="page-subtitle">Publish, pause, or withdraw marketplace listings.</div></div>
+        </div>
+        <div class="glass-2 rounded-xl p-4 table-scroll">
+            <table class="data-table">
+                <thead><tr><th>Title</th><th>Seller</th><th>Price (LKR)</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    ${listings.map(l => `<tr>
+                        <td class="text-white font-semibold">${escAttr(l.title)}</td>
+                        <td class="text-xs">${escAttr(l.sellerName || l.sellerTutorId)}</td>
+                        <td>${Number(l.priceLkr || 0).toLocaleString()}</td>
+                        <td><span class="badge ${l.status === 'published' ? 'badge-green' : 'badge-amber'}">${escAttr(l.status)}</span></td>
+                        <td class="flex gap-1.5 flex-wrap">
+                            <button onclick='setListingStatus(${JSON.stringify(l.listingId)}, ${JSON.stringify(l.status === "published" ? "paused" : "published")})' class="btn btn-ghost text-xs px-2.5 py-1">${l.status === 'published' ? '⏸ Pause' : '▶ Publish'}</button>
+                            <button onclick='setListingStatus(${JSON.stringify(l.listingId)}, "withdrawn")' class="btn btn-danger text-xs px-2.5 py-1">Withdraw</button>
+                        </td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+async function setListingStatus(listingId, status) {
+    if (!requireSuperAdmin()) return;
+    await db.marketplaceListings.update(listingId, { status });
+    if (isFirebaseActiveSession()) {
+        try { await fbDb().collection('marketplaceListings').doc(listingId).update({ status }); } catch (_) {}
+    }
+    await recordAuditLog('listing_status_' + status, 'marketplaceListing', listingId, status);
+    showNetworkPage('sa-marketplace');
+}
+
+async function renderSAPayments(container) {
+    const purchases = await db.purchases.toArray();
+    const paidBySeller = {};
+    purchases.filter(p => p.paymentStatus === 'paid').forEach(p => {
+        const k = p.sellerName || p.sellerTutorId;
+        paidBySeller[k] = (paidBySeller[k] || 0) + Number(p.amountLkr || 0);
+    });
+    container.innerHTML = `
+        <div class="page-header">
+            <div><div class="page-title">Purchases &amp; Payment Review</div><div class="page-subtitle">Verify manual payments and grant paper entitlements.</div></div>
+        </div>
+        ${Object.keys(paidBySeller).length ? `<div class="glass-2 rounded-xl p-4 mb-4">
+            <div class="text-xs font-bold uppercase text-slate-400 mb-2">Seller Verified Sales Ledger (Admin Only)</div>
+            <div class="flex gap-3 flex-wrap">${Object.entries(paidBySeller).map(([s, amt]) => `<div class="glass px-3 py-2 rounded-lg text-xs"><strong class="text-white">${escAttr(s)}:</strong> <span class="text-emerald-400 font-bold">LKR ${amt.toLocaleString()}</span></div>`).join('')}</div>
+        </div>` : ''}
+        ${purchases.length ? `<div class="space-y-3">
+            ${purchases.map(p => `
+                <div class="glass-2 p-4 rounded-xl flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <div class="text-white font-bold">${escAttr(p.paperTitle)} — LKR ${Number(p.amountLkr || 0).toLocaleString()}</div>
+                        <div class="text-xs text-slate-400">Buyer: ${escAttr(p.buyerName || p.buyerTutorId)} · Seller: ${escAttr(p.sellerName || p.sellerTutorId)} · Ref: <span class="text-amber-300 font-mono">${escAttr(p.paymentReference || 'None')}</span></div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="badge ${p.paymentStatus === 'paid' ? 'badge-green' : (p.paymentStatus === 'rejected' || p.paymentStatus === 'refunded' ? 'badge-red' : 'badge-amber')}">${escAttr(p.paymentStatus)}</span>
+                        ${p.paymentStatus !== 'paid' ? `<button onclick='verifyPurchaseAndGrant(${JSON.stringify(p.purchaseId)})' class="btn btn-success text-xs px-3 py-1">✓ Confirm &amp; Grant Access</button>` : ''}
+                        ${p.paymentStatus !== 'rejected' && p.paymentStatus !== 'paid' ? `<button onclick='rejectOrRefundPurchase(${JSON.stringify(p.purchaseId)}, "rejected")' class="btn btn-danger text-xs px-3 py-1">Reject</button>` : ''}
+                        ${p.paymentStatus === 'paid' ? `<button onclick='rejectOrRefundPurchase(${JSON.stringify(p.purchaseId)}, "refunded")' class="btn btn-ghost text-xs px-3 py-1">Refund &amp; Revoke</button>` : ''}
+                    </div>
+                </div>
+            `).join('')}
+        </div>` : `<div class="glass-2 p-8 rounded-xl text-center text-slate-400">No purchase requests yet.</div>`}
+    `;
+}
+
+async function verifyPurchaseAndGrant(purchaseId) {
+    if (!requireSuperAdmin()) return;
+    const p = await db.purchases.get(purchaseId);
+    if (!p) return;
+    const listing = await db.marketplaceListings.get(p.listingId).catch(() => null);
+    const now = new Date().toISOString();
+
+    await db.purchases.update(purchaseId, { paymentStatus: 'paid', reviewedBy: CURRENT_USER.uid, reviewedAt: now });
+    const bankKey = `${p.buyerTutorId}::${p.paperId}`;
+    const bankEntry = {
+        bankKey,
+        tutorUid: p.buyerTutorId,
+        sourceType: 'purchased',
+        sourcePaperId: p.paperId,
+        sourceVersionId: p.versionId,
+        versionNumber: p.versionNumber || 1,
+        purchaseId: p.purchaseId,
+        title: p.paperTitle,
+        subject: p.subject,
+        questionCount: listing ? (listing.questionCount || (listing.snapshotQuestions || []).length) : 0,
+        snapshotQuestions: listing ? (listing.snapshotQuestions || []) : [],
+        addedAt: now,
+        accessStatus: 'active'
+    };
+    await db.tutorPaperBank.put(bankEntry);
+    if (isFirebaseActiveSession()) {
+        try {
+            await fbDb().collection('purchases').doc(purchaseId).update({ paymentStatus: 'paid', reviewedBy: CURRENT_USER.uid, reviewedAt: now });
+            await fbDb().collection('tutorPaperBank').doc(p.buyerTutorId).collection('papers').doc(p.paperId).set(bankEntry);
+        } catch (_) {}
+    }
+    await recordAuditLog('confirm_payment_grant_access', 'purchase', purchaseId, `Granted ${p.paperId} to ${p.buyerTutorId}`);
+    showNetworkPage('sa-payments');
+}
+
+async function rejectOrRefundPurchase(purchaseId, status) {
+    if (!requireSuperAdmin()) return;
+    const p = await db.purchases.get(purchaseId);
+    if (!p) return;
+    const now = new Date().toISOString();
+    await db.purchases.update(purchaseId, { paymentStatus: status, reviewedBy: CURRENT_USER.uid, reviewedAt: now });
+    if (status === 'refunded') {
+        const bankKey = `${p.buyerTutorId}::${p.paperId}`;
+        await db.tutorPaperBank.update(bankKey, { accessStatus: 'revoked' }).catch(() => {});
+    }
+    if (isFirebaseActiveSession()) {
+        try {
+            await fbDb().collection('purchases').doc(purchaseId).update({ paymentStatus: status, reviewedBy: CURRENT_USER.uid, reviewedAt: now });
+            if (status === 'refunded') {
+                await fbDb().collection('tutorPaperBank').doc(p.buyerTutorId).collection('papers').doc(p.paperId).update({ accessStatus: 'revoked' });
+            }
+        } catch (_) {}
+    }
+    await recordAuditLog('purchase_' + status, 'purchase', purchaseId, status);
+    showNetworkPage('sa-payments');
+}
+
+async function renderSAAuditAndSettings(container) {
+    const logs = (await db.auditLogs.toArray()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 50);
+    const settings = await getPlatformSettings();
+    container.innerHTML = `
+        <div class="page-header">
+            <div><div class="page-title">Audit Logs &amp; Platform Settings</div><div class="page-subtitle">Configure payment instructions, default limits, and view immutable admin audit logs.</div></div>
+        </div>
+        <div class="glass-2 rounded-xl p-5 mb-6">
+            <div class="text-xs font-bold uppercase text-indigo-300 mb-3">Platform Settings</div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Manual Payment Instructions</label>
+                    <textarea id="ps-pay-inst" class="inp" rows="2">${escAttr(settings.paymentInstructions)}</textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Marketplace Terms &amp; Copyright Rules</label>
+                    <textarea id="ps-rules" class="inp" rows="3">${escAttr(settings.marketplaceRules)}</textarea>
+                </div>
+                <button onclick="savePlatformSettings()" class="btn btn-primary text-xs">💾 Save Settings</button>
+            </div>
+        </div>
+        <div class="glass-2 rounded-xl p-4 table-scroll">
+            <div class="text-xs font-bold uppercase text-slate-400 mb-3">Recent Audit Logs (${logs.length})</div>
+            <table class="data-table">
+                <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+                <tbody>
+                    ${logs.map(l => `<tr>
+                        <td class="text-xs">${new Date(l.createdAt).toLocaleString()}</td>
+                        <td class="text-xs text-white">${escAttr(l.actorName || l.actorUid)}</td>
+                        <td class="font-mono text-xs text-indigo-300">${escAttr(l.action)}</td>
+                        <td class="text-xs">${escAttr(l.targetType)}: ${escAttr(l.targetId)}</td>
+                        <td class="text-xs">${escAttr(l.details || '—')}</td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+async function savePlatformSettings() {
+    if (!requireSuperAdmin()) return;
+    const settings = await getPlatformSettings();
+    settings.paymentInstructions = document.getElementById('ps-pay-inst').value.trim();
+    settings.marketplaceRules = document.getElementById('ps-rules').value.trim();
+    settings.updatedAt = new Date().toISOString();
+    await db.platformSettings.put(settings);
+    if (isFirebaseActiveSession()) {
+        try { await fbDb().collection('platformSettings').doc('global').set(settings, { merge: true }); } catch (_) {}
+    }
+    await recordAuditLog('update_platform_settings', 'platformSettings', 'global', 'Updated settings');
+    alert('Platform settings saved!');
+}
 </script>
 </body>
 </html>
