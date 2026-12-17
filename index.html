@@ -10652,6 +10652,12 @@ function openSubmitProofModal(purchaseId) {
 }
 
 async function renderNetworkSubmissions(container) {
+    if (isFirebaseActiveSession() && navigator.onLine) {
+        try {
+            const snap = await fbDb().collection('paperSubmissions').where('ownerTutorId', '==', CURRENT_USER.uid).get();
+            for (const d of snap.docs) await db.paperSubmissions.put(Object.assign({ submissionId: d.id }, d.data()));
+        } catch (_) {}
+    }
     const rows = (await db.paperSubmissions.toArray().catch(() => [])).filter(s => s.ownerTutorId === CURRENT_USER.uid);
     container.innerHTML = `
         <div class="page-header">
@@ -10677,32 +10683,89 @@ async function renderNetworkSubmissions(container) {
 }
 
 async function renderNetworkSync(container) {
-    const ops = await db.syncQueue.toArray().catch(() => []);
+    const ops = (await db.syncQueue.toArray().catch(() => [])).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     const lastSync = localStorage.getItem('MCQ_NET_LAST_SYNC_' + CURRENT_USER.uid);
+    const hasSynced = ops.some(o => o.status === 'synced');
     container.innerHTML = `
         <div class="page-header">
             <div>
                 <div class="page-title">Synchronization</div>
                 <div class="page-subtitle">Offline queue &amp; cloud sync status. Last synced: ${lastSync ? new Date(lastSync).toLocaleString() : 'Never'}</div>
             </div>
-            <button onclick="runNetworkSyncNow()" class="btn btn-primary">↻ Sync Now</button>
+            <div class="page-actions">
+                ${hasSynced ? `<button onclick="clearSyncedQueueItems()" class="btn btn-ghost">🧹 Clear Synced</button>` : ''}
+                <button onclick="runNetworkSyncNow()" class="btn btn-primary">↻ Sync Now</button>
+            </div>
         </div>
         <div class="glass-2 p-4 rounded-xl">
             <div class="text-xs font-bold uppercase text-slate-400 mb-3">Sync Queue (${ops.length})</div>
             ${ops.length ? ops.map(o => `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg glass mb-2 text-xs">
-                    <div>
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg glass mb-2 text-xs flex-wrap">
+                    <div style="min-width:0;flex:1;">
                         <div class="font-bold text-white">${escAttr(o.operationType)}</div>
                         <div class="text-slate-400 font-mono">${escAttr(o.operationId)} · ${new Date(o.createdAt).toLocaleString()}</div>
+                        ${o.errorMessage ? `<div class="text-rose-400 mt-0.5">${escAttr(o.errorMessage)}</div>` : ''}
                     </div>
-                    <span class="badge ${o.status === 'synced' ? 'badge-green' : (o.status === 'failed' ? 'badge-red' : 'badge-amber')}">${escAttr(o.status)}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="badge ${o.status === 'synced' ? 'badge-green' : (o.status === 'failed' ? 'badge-red' : 'badge-amber')}">${escAttr(o.status)}</span>
+                        <button onclick='removeSyncQueueItem(${JSON.stringify(o.operationId)})' class="btn btn-ghost text-xs px-2 py-1" title="Remove from queue">🗑 Remove</button>
+                    </div>
                 </div>
             `).join('') : `<div class="text-sm text-emerald-400">✓ No pending sync operations.</div>`}
         </div>
     `;
 }
 
+async function removeSyncQueueItem(operationId) {
+    await db.syncQueue.delete(operationId).catch(() => {});
+    await refreshNetworkBadges();
+    showNetworkPage('sync');
+}
+
+async function clearSyncedQueueItems() {
+    const ops = await db.syncQueue.toArray().catch(() => []);
+    for (const o of ops) {
+        if (o.status === 'synced') await db.syncQueue.delete(o.operationId).catch(() => {});
+    }
+    await refreshNetworkBadges();
+    showNetworkPage('sync');
+}
+
+async function processNetworkSyncQueue() {
+    const ops = await db.syncQueue.toArray().catch(() => []);
+    const pending = ops.filter(o => o.status === 'pending' || o.status === 'failed');
+    if (!pending.length) return;
+
+    const now = new Date().toISOString();
+    for (const op of pending) {
+        try {
+            if (!isFirebaseActiveSession()) {
+                await db.syncQueue.update(op.operationId, { status: 'synced', errorMessage: '', processedAt: now });
+                continue;
+            }
+            if (!navigator.onLine) continue;
+
+            const p = op.payload || {};
+            if (op.operationType === 'submitPaper' && p.submissionId) {
+                await fbDb().collection('paperSubmissions').doc(p.submissionId).set(p, { merge: true });
+            } else if (op.operationType === 'createAssignment' && p.assignmentId) {
+                await fbDb().collection('paperAssignments').doc(p.assignmentId).set(p, { merge: true });
+            } else if (op.operationType === 'requestPurchase' && p.purchaseId) {
+                await fbDb().collection('purchases').doc(p.purchaseId).set(p, { merge: true });
+            }
+            await db.syncQueue.update(op.operationId, { status: 'synced', errorMessage: '', processedAt: now });
+        } catch (e) {
+            await db.syncQueue.update(op.operationId, {
+                status: 'failed',
+                errorMessage: e && e.message ? e.message : String(e)
+            });
+        }
+    }
+    await refreshNetworkBadges();
+}
+
 async function runNetworkSyncNow() {
+    await processNetworkSyncQueue();
     localStorage.setItem('MCQ_NET_LAST_SYNC_' + CURRENT_USER.uid, new Date().toISOString());
     if (isFirebaseActiveSession()) await syncAdminCloudData(false);
     await db.tutors.update(CURRENT_USER.uid, { lastSyncAt: new Date().toISOString() }).catch(() => {});
@@ -10879,6 +10942,12 @@ async function toggleTutorStatus(uid) {
 }
 
 async function renderSAReviewQueue(container) {
+    if (isFirebaseActiveSession() && navigator.onLine) {
+        try {
+            const snap = await fbDb().collection('paperSubmissions').get();
+            for (const d of snap.docs) await db.paperSubmissions.put(Object.assign({ submissionId: d.id }, d.data()));
+        } catch (_) {}
+    }
     const subs = await db.paperSubmissions.toArray();
     container.innerHTML = `
         <div class="page-header">
@@ -10918,20 +10987,20 @@ async function approveAndPublishSubmission(submissionId) {
     const now = new Date().toISOString();
 
     await db.paperSubmissions.update(submissionId, { reviewStatus: 'approved', reviewedBy: CURRENT_USER.uid, reviewedAt: now });
-    const listingId = 'lst_' + s.paperId + '_' + s.versionId;
+    const listingId = 'lst_' + s.paperId + '_' + (s.versionId || 'v1');
     const listing = {
         listingId,
         paperId: s.paperId,
-        versionId: s.versionId,
+        versionId: s.versionId || 'v1',
         versionNumber: s.versionNumber || 1,
         sellerTutorId: s.ownerTutorId,
         sellerName: s.ownerName || s.ownerTutorId,
         title: s.title,
         subject: s.subject,
-        grade: s.grade,
-        medium: s.medium,
-        questionCount: s.questionCount,
-        description: s.description,
+        grade: s.grade || 'Grade 13 (A/L)',
+        medium: s.medium || 'English',
+        questionCount: s.questionCount || (s.snapshotQuestions || []).length,
+        description: s.description || '',
         priceLkr,
         status: 'published',
         approvedBy: CURRENT_USER.uid,
@@ -10940,13 +11009,28 @@ async function approveAndPublishSubmission(submissionId) {
         snapshotQuestions: s.snapshotQuestions || []
     };
     await db.marketplaceListings.put(listing);
+
+    // Clear any pending submitPaper queue item for this submission
+    const qOps = await db.syncQueue.toArray().catch(() => []);
+    for (const op of qOps) {
+        if (op.operationType === 'submitPaper' && op.payload && op.payload.submissionId === submissionId) {
+            await db.syncQueue.update(op.operationId, { status: 'synced', errorMessage: '', processedAt: now }).catch(() => {});
+        }
+    }
+
     if (isFirebaseActiveSession()) {
         try {
-            await fbDb().collection('paperSubmissions').doc(submissionId).update({ reviewStatus: 'approved', reviewedBy: CURRENT_USER.uid, reviewedAt: now });
-            await fbDb().collection('marketplaceListings').doc(listingId).set(listing);
-        } catch (_) {}
+            await fbDb().collection('paperSubmissions').doc(submissionId).set({
+                ...s, reviewStatus: 'approved', reviewedBy: CURRENT_USER.uid, reviewedAt: now
+            }, { merge: true });
+            await fbDb().collection('marketplaceListings').doc(listingId).set(listing, { merge: true });
+        } catch (e) {
+            console.error('approveAndPublishSubmission cloud sync error:', e);
+            alert('Approved locally, but Cloud Firestore write failed (' + (e && e.message ? e.message : e) + '). Make sure updated firestore.rules are deployed.');
+        }
     }
     await recordAuditLog('approve_submission', 'marketplaceListing', listingId, `Price LKR ${priceLkr}`);
+    await refreshNetworkBadges();
     showNetworkPage('sa-review');
 }
 
@@ -10964,6 +11048,12 @@ async function reviewSubmissionAction(submissionId, status) {
 }
 
 async function renderSAMarketplace(container) {
+    if (isFirebaseActiveSession() && navigator.onLine) {
+        try {
+            const snap = await fbDb().collection('marketplaceListings').get();
+            for (const d of snap.docs) await db.marketplaceListings.put(Object.assign({ listingId: d.id }, d.data()));
+        } catch (_) {}
+    }
     const listings = await db.marketplaceListings.toArray();
     container.innerHTML = `
         <div class="page-header">
@@ -11000,6 +11090,12 @@ async function setListingStatus(listingId, status) {
 }
 
 async function renderSAPayments(container) {
+    if (isFirebaseActiveSession() && navigator.onLine) {
+        try {
+            const snap = await fbDb().collection('purchases').get();
+            for (const d of snap.docs) await db.purchases.put(Object.assign({ purchaseId: d.id }, d.data()));
+        } catch (_) {}
+    }
     const purchases = await db.purchases.toArray();
     const paidBySeller = {};
     purchases.filter(p => p.paymentStatus === 'paid').forEach(p => {
